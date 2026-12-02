@@ -84,8 +84,14 @@ CHANGE_NARRATION = re.compile(
 MOVING_TARGET = re.compile(
     r"(spec|requirements? doc|design doc)\s*(§|section)?\s*\d|\bsection \d+\.\d+\b", re.I)
 
+def _ext(path):
+    """Extension of the FILE, not of the path: a dotted parent dir
+    (~/.hermes/...) must not fake an extension and skip every file."""
+    name = os.path.basename(path)
+    return name.rsplit(".", 1)[-1].lower() if "." in name else ""
+
 def syntax_for(path):
-    ext = path.rsplit(".", 1)[-1].lower() if "." in path else ""
+    ext = _ext(path)
     for rx, exts in SYNTAXES:
         if ext in exts:
             return rx
@@ -116,7 +122,7 @@ def baseline_filter(baseline_lines, text):
 def scan(path, baseline=None):
     """Return (reasons, comment_count, total_lines)."""
     rx = syntax_for(path)
-    ext = path.rsplit(".", 1)[-1].lower() if "." in path else ""
+    ext = _ext(path)
     if rx is None and ext not in HTML:
         return [], [], 0, 0  # unknown syntax: skip, never guess
     try:
