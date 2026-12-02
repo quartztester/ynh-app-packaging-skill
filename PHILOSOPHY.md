@@ -29,6 +29,16 @@ demand for the project that has not been met and can easily be met by LLMs.
 
 Human hours can only do so much. A philosophy of package it anyway.
 
+Reconciliation with the org's 2026 AI stance: "anyway" means a human owns and vouches for the
+result — not that generated output ships. Reviewers reject packages on AI tells alone ("This
+thing does not follow YunoHost's packaging standards and reeks of AI generation. Rejected." —
+apps/pull/3722), the official docs carry a blanket rejection of generated packages that do not
+follow example_ynh, and AI-adjacent apps face a relevance screen ("I am not questioning the
+existence of these AI-generated apps. What I am questioning is their relevance to the YunoHost
+ecosystem." — apps/pull/3501). LLMs may do the labor; the conformance bar stays human-grade:
+template-exact layout, lean linear scripts, doc tone to-the-point, disclosure up front, and
+demonstrated demand (wishlist entry / forum asks) before packaging anything AI-hype-adjacent.
+
 1. I truly believe we are missing a significant portion of users that would like
    to host their infrastructure or apps but neglect it due to the backlog of our
    catalog. A user who would host it with docker is not the same as the people
