@@ -107,12 +107,13 @@ def conformance_polarities(td, example_ynh):
     s = (styled / "scripts" / "install").read_text()
     (styled / "scripts" / "install").write_text(
         s.replace("# IMPORT GENERIC HELPERS", "# import generic helpers", 1))
-    # MUST deviation: required file missing
-    (broken / "README_fr.md").unlink()
+    # MUST deviation: required file missing (NOT README_fr.md — dropped from
+    # REQUIRED_FILES 2026-11; readme_generator deletes README_*.md as legacy)
+    (broken / "LICENSE").unlink()
 
     case("example_ynh conforms", "verify_conformance.py", [str(pristine)], 0)
     case("STYLE-only deviant still passes", "verify_conformance.py", [str(styled)], 0)
-    case("MUST deviant (missing README_fr) fails", "verify_conformance.py",
+    case("MUST deviant (missing LICENSE) fails", "verify_conformance.py",
          [str(broken)], 1)
 
 
