@@ -39,7 +39,7 @@ Run whenever the live docs move (new helpers version, format v3, nav reorg) or b
 
 ## 1. Manifest keys the recipes never name (packaging/manifest)
 - `upstream.license` MUST be a valid SPDX id — and if the license is absent from SPDX's list, start the identifier with `LicenseRef-` + a short name (link the full text via license_url). The real license TEXT gate is separate — this is the id format.
-- Optional upstream keys: `demo`, `admindoc`, `userdoc`, `cpe` (NIST CPE; may later drive CVE detection), `maintainers` (array).
+- Optional upstream keys: `demo`, `admindoc`, `userdoc`, `fund` (funding URLs), `cpe` (NIST CPE; may later drive CVE detection), `maintainers` (array).
 - Hard limits: name ≤ 23 chars, description ≤ 150 chars.
 - `integration.yunohost = ">= 11.1"` minimum core version; `architectures = ["amd64","i386","armhf","arm64"]` (dpkg nomenclature).
 - Estimates: `integration.disk`, `ram.build`, `ram.runtime` — declare what the feasibility probe measured.

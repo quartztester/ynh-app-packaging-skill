@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: "3.8.0"
+  version: "3.9.0"
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -35,7 +35,7 @@ rsync -a --exclude .git "$WORKSPACE/.example_ynh/" "$WORKSPACE/<app>_ynh/"
 git -C "$WORKSPACE/<app>_ynh" init -q    # the package gets its own history
 ```
 
-Never hand-write `manifest.toml` or `scripts/` from memory, never copy an older package's layout. Joining an existing half-done package? Clone the same way and diff: adopt every template file it lacks (`README_fr.md`, `doc/`, `.github/`, `tests.toml`, dotfiles).
+Never hand-write `manifest.toml` or `scripts/` from memory, never copy an older package's layout. Joining an existing half-done package? Clone the same way and diff: adopt every template file it lacks (`doc/`, `.github/`, `tests.toml`, dotfiles).
 
 ### 2. Package
 Edit the clone in place. Keep example_ynh's file set, names and v2 idioms (`ynh_config_add*`, `ynh_app_config_apply`, `ynh_systemctl`, `ynh_setup_source`). Every `ynh_*` call must exist in the local `helpers.v2.1.d` — hallucinated helpers are a hard linter failure. `scripts/verify_conformance.py` checks this plus the file set.
@@ -70,7 +70,7 @@ prompts: references/publish-and-catalog.md.
 7. **Comments: one line of WHY, or none — measured against the template, not absolute.** `scripts/comment_cleanup.py --baseline <example_ynh-clone> <repo>` blocks only on comments the package itself added (fleet ground truth: 64% of level-8 packages and example_ynh itself fail an absolute 15% budget — banners and template prose are house style). No wrapped-prose wall of 6+ lines anywhere. A why that needs a paragraph belongs in `doc/`, not in the script.
 8. **Nothing leaks.** No names, emails, domains, usernames, IPs or box inventories in files, images or history — 3-layer audit before every push: references/repo-hygiene.md.
 9. **Publish as `$GH_ACCOUNT`:** PAT from `$GH_TOKEN_FILE` (never in a remote URL), author `$COMMIT_AUTHOR`, repo `<upstream-name>_ynh`, tag `v<version>-ynh<N>` verified on the remote, sources as release assets. Stage **explicit paths** — a blanket `git add -A` in a package dir commits package_linter's `.manifest.v2.schema.json`, `.tests.v1.schema.json`, `.config_panel.v1.schema.json` and `.spdx_licenses`, which is why all four are gitignored (references/repo-hygiene.md). Changes to an already published repo: verify on the box, commit, then wait for explicit user approval before pushing.
-10. **Ship the catalog set:** real `doc/screenshots/*.png` embedded in README+README_fr, square RGBA logo ≥180px with transparent corners, DESCRIPTION/ADMIN (+fr), canonical AGPL-3.0 LICENSE text, modes 755 for lifecycle scripts and 644 for `_common.sh`/`change_url`/`config`. Sourcing ladder and presentation rules: references/repo-hygiene.md. Then write `doc/DESIGN.md` — only AFTER package_check is green AND the comment/cleanup pass (rule 7) is done, so it documents the final code and its citations stay true; maintainer map, fixed slot order for cross-package comparison: references/design.md.
+10. **Ship the catalog set:** real `doc/screenshots/*.png` embedded in README.md (README_*.md extras are legacy — French lives in `description.fr`/`doc/*_fr.md`), square RGBA logo ≥180px with transparent corners, DESCRIPTION/ADMIN (+fr), canonical AGPL-3.0 LICENSE text, modes 755 for lifecycle scripts and 644 for `_common.sh`/`change_url`/`config`. Sourcing ladder and presentation rules: references/repo-hygiene.md. Then write `doc/DESIGN.md` — only AFTER package_check is green AND the comment/cleanup pass (rule 7) is done, so it documents the final code and its citations stay true; maintainer map, fixed slot order for cross-package comparison: references/design.md.
 11. **Mail goes through the box's Postfix** when the app sends email: `127.0.0.1:25`, plaintext, no auth, never an external provider; From must be a domain the relay accepts (`app@<install-domain>` by default). Prove it with a real send and a `status=sent` in mail.log: references/postfix-integration.md §Outbound.
 12. **Level 8 is sustained freshness, not day-one green.** The catalog bar is ≥level 5 for ~a year, bot-computed. So: every pinned source declares an `autoupdate.strategy` (stable tags/releases only; per-arch `asset` regex when assets differ — 90% of level-8 packages do), and `tests.toml` registers the previous `~ynh` tag's commit under `test_upgrade_from` (54% of level-8 packages, median 1 entry). Without both, the package decays out of level 8 within a year no matter how green its CI was.
 
