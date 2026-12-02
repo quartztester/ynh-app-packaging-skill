@@ -96,8 +96,7 @@ I will maintain this repo to the best of my ability.
 ```
 The app logo ships in the same PR as `logos/<app>.png`. Real example of the accepted shape:
 [YunoHost/apps#3689](https://github.com/YunoHost/apps/pull/3689) — match it, add no other text.
-While the transfer is pending, the Package line reads
-`Package (pending org transfer): https://github.com/$GH_ACCOUNT/<app>_ynh`.
+While the transfer is pending the Package line reads `Package (pending org transfer): https://github.com/$GH_ACCOUNT/<app>_ynh`.
 The CI link must point at a real green run — never ship the PR with a placeholder in it.
 Voice in PRs, comments and forum replies: short human sentences in your own words — LLM-prose walls in communication are a ban trigger ("just stop posting AI generated messages and code or you'll just get ban." — alexAubin, apps/pull/3095); disclose AI assistance up front, reviewers check commit history. Roadmap-adjacent features (SSO behavior, core-level functionality) require contacting the packaging room BEFORE building ("you should have discussed with us beforehand." — apps/pull/3410).
 
