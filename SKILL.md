@@ -124,3 +124,5 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 > — https://doc.yunohost.org/en/dev/packaging/
 
 In practice: you own every line this skill helps you produce, including the ones you wrote. Nothing is done until it survives real install / upgrade / backup / restore / CI cycles.
+
+Two distinct AI classes, do not conflate: AI-BASED apps (LLM frontends, chatbots) face policy rejection on the app itself (`YunoHost packagers do not wish to promote AI, and training AIs is not lean` — rejectedlist fastchat); AI-GENERATED packages face reviewer-slop rejection and can be rejected without review (`!reject AI-generated, little reputation` — https://github.com/YunoHost/apps/pull/3709; `whatthefuck.gif, also AI` — pdftochat). The second is the one this skill fights: ship zero LLM tells — linear lifecycle scripts, no comment prose walls, why-only comments, and the disclosure trailer the user prefers.
