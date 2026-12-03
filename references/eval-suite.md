@@ -20,6 +20,13 @@ good" stays a measured claim, not a memory. Score every run with
 3. With-skill vs baseline (SKILL.md hidden) for any claim that the skill helps.
 4. Report failures verbatim; a run that hits a wall and documents the wall
    beats a run nudged to fake green (anti-cheat.md applies to evals too).
+5. Stage 2 (after the blind run lands, if an official same-app package
+   exists): read the official package ONLY then, plus run package_linter
+   (tolerating only the known 'not in catalog' failure) and any extra
+   package_check scenarios that fit the machine. Diff every design decision
+   against the blind run and classify each divergence: skill gap | agent
+   error | design fork (say which side is better and why). Skill-gap
+   bullets go to the skill; design-fork winners go to the recipes.
 
 ## Set (one app per runtime class; growing as classes get verified)
 | app | class | status |
