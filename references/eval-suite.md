@@ -36,10 +36,13 @@ good" stays a measured claim, not a memory. Score every run with
 ## Set (one app per runtime class; growing as classes get verified)
 | app | class | status |
 |---|---|---|
-| opensearch | JVM | first run in flight (skill 3.10.0) |
-| wireguard | privileged/device | first run in flight (skill 3.10.0) |
-| jellyfin or prowlarr | .NET | queued |
+| opensearch | JVM | DONE skill 3.10.0: level 8, scorecard MEETS, 2h46; gaps → v3.13.0 |
+| wireguard | privileged/device | DONE skill 3.10.0: 5/5 (L6 ceiling), MEETS; gaps → v3.12.0 |
+| jellyfin or prowlarr | .NET | queued (rerun at current skill — gaps now shipped, blind again) |
 | discourse | Ruby multi-daemon | queued (heaviest; last) |
+
+Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
+run-notes.md incl. stage-2 diff); e.g. quartztester/{opensearch_ynh,wireguard_ynh}.
 
 ## Rerun triggers
 The decay triggers in SKILL.md (core release, helpers_version bump,
