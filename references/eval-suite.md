@@ -1,0 +1,36 @@
+# Eval suite: proof the skill still PRODUCES good packages
+
+One-shot lessons rot; this file pins a rerunnable eval set so "the skill is
+good" stays a measured claim, not a memory. Score every run with
+`scripts/eval_score.py <repo> --check-log <log> --label <name>` (rubric below).
+
+## Rubric (BAR)
+- package_check `install.basic` = pass (verbatim log line, never a claim)
+- `verify_conformance.py`: 0 MUST failures (STYLE count tracked as a trend only)
+- hygiene: doc/DESIGN.md present, no AI-leftover files
+- recorded per run: wall-clock to green, and a bullet list of every point where
+  the skill was missing/ambiguous (the actual product of every eval run)
+
+## Protocol
+1. Fresh clone of the skill at the version under test; fresh example_ynh clone
+   per the skill's step 1. No consulting the existing upstream *same-app*
+   package — that masks exactly the gaps the run exists to find.
+2. One VM/instance at a time per machine class of run; never >2 concurrent
+   package_check instances on a 2-core box.
+3. With-skill vs baseline (SKILL.md hidden) for any claim that the skill helps.
+4. Report failures verbatim; a run that hits a wall and documents the wall
+   beats a run nudged to fake green (anti-cheat.md applies to evals too).
+
+## Set (one app per runtime class; growing as classes get verified)
+| app | class | status |
+|---|---|---|
+| opensearch | JVM | first run in flight (skill 3.10.0) |
+| wireguard | privileged/device | first run in flight (skill 3.10.0) |
+| jellyfin or prowlarr | .NET | queued |
+| discourse | Ruby multi-daemon | queued (heaviest; last) |
+
+## Rerun triggers
+The decay triggers in SKILL.md (core release, helpers_version bump,
+package_check release, trixie, packaging v3) require rerunning at least one
+eval before trusting recipes; a patch to the Workflow section requires one
+eval run of any queued app before shipping.
