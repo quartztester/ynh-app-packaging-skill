@@ -1,0 +1,23 @@
+name: skill-gates
+# The self-checks that were previously run only by agent memory: gate polarity,
+# reference integrity, and conformance against the LIVE example_ynh (drift alarm
+# for the whole skill the moment the upstream template changes shape).
+on:
+  push:
+  pull_request:
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: reference + size integrity
+        run: python3 scripts/verify_skill_integrity.py .
+      - name: gate polarity tests
+        run: python3 scripts/test_gates.py
+      - name: conformance vs live example_ynh
+        run: |
+          git clone --depth 1 https://github.com/YunoHost/example_ynh /tmp/example_ynh
+          python3 scripts/verify_conformance.py /tmp/example_ynh

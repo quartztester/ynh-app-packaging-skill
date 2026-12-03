@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: "3.9.3"
+  version: "3.10.0"
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -118,6 +118,8 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 - Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, tag `v<x.y.z>`, `gh release create <tag>`.
 - Backfilling older tags/releases: GitHub's Latest badge follows creation time, not semver — after cutting a late older release, re-assert it: `gh release edit <newest> --latest`.
 - One canonical home per trap: fold a lesson into the existing file and delete the duplicate instead of adding a parallel section. A rule earns a place only if a real live failure proved it or it covers a script every package ships.
+- Decay triggers — the skill is pinned to YNH 12 + helpers 2.1 and WILL rot; re-audit (`official-docs.md` procedure + rerun the eval set) on any of: a YunoHost core release (helpers move with it), example_ynh bumping `helpers_version`, a package_check release, the Debian 13/trixie base transition, or packaging v3 leaving experimentation (forum.yunohost.org/t/30114). `.github/workflows/skill-gates.yml` catches template drift automatically on every push.
+- `pii_gate.sh` pattern file: one regex per line, NO inline `(?i)` flags — patterns are OR-joined and Python ≥3.11 rejects a mid-pattern global flag ('global flags not at the start of the expression'); spell the case class out (`[Ee]rik`) instead.
 - Human docs live in `CONTRIBUTION.md` / `CONTRIBUTION_fr.md`. They are not part of the agent's load path — don't read them to package an app.
 
 ## AI-use policy — verbatim from the official packaging docs
