@@ -2,6 +2,8 @@
 
 Pattern proven packaging a Bun/Elysia server (cap) that upstream only ships as a Docker image: native runtime binary + private per-app redis, both under YunoHost resources.
 
+- Upstream Dockerfile/compose = deployment spec, never runtime: map `RUN apt-get install` → `[resources] apt.packages`, build/run commands → `scripts/install` + systemd unit, sidecar containers → private dep instances (redis/postgres). Docker stays translation input only.
+
 ## Pinned runtime binary via resources.sources
 - Official runtime releases (oven-sh/bun, nodejs) publish per-arch zips → per-arch source entries:
   ```toml
