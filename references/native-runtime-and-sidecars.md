@@ -68,3 +68,12 @@ When the app needs a Python newer than Debian's (Django 6 wants ≥3.13; Debian 
 - Functionality test payload for FlareSolverr v3.5+: `{"cmd":"request.get","url":"...","method":"get"}` — flat, no `params` wrapper, cmd is dotted (`request`, or nested `params`, both return a parse-ish error that looks like a broken service).
 
 - v2.1 has NO `ynh_exec_warn_less` (v1 helper, dies 'command not found' mid-upgrade): plain command + `-qq` flags, or `ynh_exec_and_print_stderr_only_if_error` / `ynh_hide_warnings` from helpers.v2.1.d/logging.
+
+## Privileged / kernel-device class (wireguard_ynh blind run + stage-2 diff vs official, 2026-12-03)
+Apps touching kernel modules/interfaces (tunnels, bridges, taps) need decisions the web-app playbook never asks:
+- Probe module support at install: `ip link add dev <probe> type <kind> && ip link del <probe>` — fails cleanly on kernels without the module, long before a confusing service-start timeout.
+- apt: ship `wireguard-tools`, NOT the `wireguard` metapackage — the metapackage pulls a `linux-image-*` metapackage and breaks container installs. Older-kernel fallback lives in apt itself: `[resources.apt] packages_from_raw_bash` echoing `wireguard-dkms linux-headers-$(uname -r)` behind a `dpkg --compare-versions $(uname -r) lt 5.6` guard (official wireguard_ynh pattern).
+- systemd unit runs as root with sandboxing off ON PURPOSE — a class decision, not sloppiness: doc/DESIGN.md must say so explicitly, else the next maintainer "fixes" it and breaks the app.
+- Host side effects (sysctl drop-in like `net.ipv4.ip_forward=1`): own them loudly — PRE_INSTALL says the machine gets forwarding, doc/ADMIN.md says who owns it and what remove does/does not reset (deleting your drop-in file is yours; reverting a runtime value you do not solely own is not).
+- NAT/routing for tunnel clients goes through the YNH-managed nftables drop-in: `ynh_config_add --template=nftables.conf --destination="/etc/nftables.d/$app.conf"` + reload nftables, remove with `ynh_safe_rm` + reload, and include the reload in restore. Do NOT shell out to iptables.
+- `yunohost service add --needs_exposed_ports` shows red in diagnosis for UDP even behind correct forwarding — a known diagnosis blind spot; note it in doc/DESIGN.md instead of "fixing" the port.

@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: "3.11.3"
+  version: "3.12.0"
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -100,7 +100,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 | 401s despite valid creds, injected/rewritten Authorization headers, permissions that don't gate, public URIs 302ing, regex URIs | references/ssowat-integration.md |
 | how should this app authenticate at all | references/auth-backend-integration.md |
 | mail hooks, outbound SMTP, pipe/VERP | references/postfix-integration.md |
-| container-only upstream, private sidecars, pinned runtimes | references/native-runtime-and-sidecars.md |
+| container-only upstream, private sidecars, pinned runtimes, privileged/kernel-device apps | references/native-runtime-and-sidecars.md |
 | what admins do to installed apps (backups, moves, SFTP, relays, certs, migrations) | references/admin-ops-interface.md |
 | where implementation truth lives (core code, org repos, helpers) | references/core-internals-map.md |
 

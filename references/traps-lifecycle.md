@@ -3,6 +3,7 @@
 What sticks, what reverts, what restore really executes.
 
 ## Editing an existing package safely (lessons from live upgrades):
+- Admin-owned config files (conf the operator edits after install, e.g. tunnel `[Peer]` sections): render IF MISSING only — install renders once, upgrade/restore never rewrite it, remove leaves it or asks. Reload in place where the app supports it (`wg syncconf $app <(wg-quick strip $app)`) instead of restarting. The render-if-missing guard is the contract: state it in doc/DESIGN.md "Don't break" and back it with a citation, so no future maintainer "simplifies" it into a re-render that silently deletes user state (wireguard_ynh blind run).
 - Subsequent ops (change_url/upgrade/remove/config-panel apply) run the
   scripts from the COPY stored at install time
   (`/etc/yunohost/apps/<app>/scripts/`), NOT the source folder a
