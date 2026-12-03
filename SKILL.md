@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: "3.9.1"
+  version: "3.9.2"
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -115,6 +115,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 
 ## Maintaining this skill
 - Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, tag `v<x.y.z>`, `gh release create <tag>`.
+- Backfilling older tags/releases: GitHub's Latest badge follows creation time, not semver — after cutting a late older release, re-assert it: `gh release edit <newest> --latest`.
 - One canonical home per trap: fold a lesson into the existing file and delete the duplicate instead of adding a parallel section. A rule earns a place only if a real live failure proved it or it covers a script every package ships.
 - Human docs live in `CONTRIBUTION.md` / `CONTRIBUTION_fr.md`. They are not part of the agent's load path — don't read them to package an app.
 
