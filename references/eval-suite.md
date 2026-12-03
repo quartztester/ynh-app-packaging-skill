@@ -1,5 +1,10 @@
 # Eval suite: proof the skill still PRODUCES good packages
 
+SCOPE: this file is the skill-EVALUATION protocol only. Real packaging jobs
+are not bound by anything here — a new package references upstream and the
+skill, and no official same-app package exists for it to compare against.
+The official-package diff below is an instrument for measuring the skill.
+
 One-shot lessons rot; this file pins a rerunnable eval set so "the skill is
 good" stays a measured claim, not a memory. Score every run with
 `scripts/eval_score.py <repo> --check-log <log> --label <name>` (rubric below).
