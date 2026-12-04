@@ -45,6 +45,7 @@ good" stays a measured claim, not a memory. Score every run with
 
 Release mechanics: version lives in SKILL.md `metadata.version` as an INDENTED quoted string (`  version: "X.Y.Z"`) — bare `^version:` seds silently miss it; verify bumps post-push via `gh api repos/<o>/<r>/contents/SKILL.md` (raw.githubusercontent CDN lags minutes).
 Harness has NO `--only`/test-selection flag; the package's tests.toml IS the test selector — temporarily disable scenarios there for ~20-min single-test iterations, restore the full file before the final run (a green claim on a trimmed tests.toml is greenwashing).
+A package_check run can HANG after printing its summary (container already stopped, last writes stale, lock left behind, PID still alive): an empty launch log + exit 1 = your own lock-guard fired against that stale lock. Diagnose: lock file names tmp dir + PID → check PID cmdline, `incus list` test-N status, and mtimes of the tmp `tests/*.json` (frozen = hung, not running). Kill the PID tree, rm the lock, relaunch; then verify the new log's MTIME keeps advancing — a live-looking process is not a progressing run.
 
 Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
 run-notes.md incl. stage-2 diff); e.g. quartztester/{opensearch_ynh,wireguard_ynh}.
