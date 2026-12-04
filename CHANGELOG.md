@@ -28,3 +28,8 @@
 
 ## 3.21.0 (Discourse finisher)
 - is-active + NRestarts sweep after install (suite green hides crash-looping sidekiq); in-container secret generation (host redactor corrupts pushed scripts).
+
+## 3.22.0 (Jenkins close-out)
+- Public-install validation contract: anonymous GET must return 200 (own-auth apps 403-cascade all tests).
+- In-daemon first-boot hooks fail silently; assert marker line after wait_until.
+- SystemCallFilter deny-list baseline kills JVMs; per-line empirical carve-outs.
