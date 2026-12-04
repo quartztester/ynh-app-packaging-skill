@@ -42,7 +42,7 @@ good" stays a measured claim, not a memory. Score every run with
 |---|---|---|
 | opensearch | JVM | DONE skill 3.10.0: level 8, scorecard MEETS, 2h46; gaps → v3.13.0 |
 | wireguard | privileged/device | DONE skill 3.10.0: 5/5 (L6 ceiling), MEETS; gaps → v3.12.0 |
-| jellyfin or prowlarr | .NET | DONE PERFECT-7 (Prowlarr re-run @new bar: 8/8 levels + linter zero-warnings; earlier L6 @794f08a superseded; Radarr transfer run 2026-12-04 suite 7/7 ONE-SHOT @6771af5 (L7 redo in flight) — class transfer achieved; v7 dir-layout/updater-pin/redaction-hex corrections in .NET section v3.15.0) |
+| jellyfin or prowlarr | .NET | DONE PERFECT-7 (Prowlarr re-run @new bar: 8/8 levels + linter zero-warnings; earlier L6 @794f08a superseded; Radarr re-run @new bar: 8/8 + linter clean ONE-SHOT — class transfer achieved; v7 dir-layout/updater-pin/redaction-hex corrections in .NET section v3.15.0) |
 | gitea (wizard-replacement, Go binary, git-over-HTTP) | interactive-install class | DONE: level 8, suite green in 2 runs @33af7cf; reinstall-over-kept-data + basic-auth-spoofing gaps shipped v3.16.0 |
 | miniflux (Go binary, env-only config, PG) | Go+SMTP class | DONE: suite run#1 7/7, run#2 8/8 +0 warnings = LEVEL 8 @afc9818; password-pattern/resources traps shipped v3.17.0 |
 | vaultwarden (Rust cargo-from-source, websockets, basepath) | Rust class | PARTIAL: install.root suite GREEN + full lifecycle probe-verified @6b1b964; full matrix ~12h projected, deferred overnight |
