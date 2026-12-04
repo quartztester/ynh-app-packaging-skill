@@ -38,7 +38,7 @@ good" stays a measured claim, not a memory. Score every run with
 |---|---|---|
 | opensearch | JVM | DONE skill 3.10.0: level 8, scorecard MEETS, 2h46; gaps → v3.13.0 |
 | wireguard | privileged/device | DONE skill 3.10.0: 5/5 (L6 ceiling), MEETS; gaps → v3.12.0 |
-| jellyfin or prowlarr | .NET | queued (rerun at current skill — gaps now shipped, blind again) |
+| jellyfin or prowlarr | .NET | DONE (Prowlarr blind run 2026-12-03, green suite L6 @794f08a; gaps shipped into native-runtime-and-sidecars.md + traps-box-and-ops.md) |
 | discourse | Ruby multi-daemon | queued (heaviest; last) |
 
 Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
