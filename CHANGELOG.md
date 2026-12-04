@@ -33,3 +33,6 @@
 - Public-install validation contract: anonymous GET must return 200 (own-auth apps 403-cascade all tests).
 - In-daemon first-boot hooks fail silently; assert marker line after wait_until.
 - SystemCallFilter deny-list baseline kills JVMs; per-line empirical carve-outs.
+
+## 3.23.0 (eval bar raise)
+- Definition of done = perfect L7: full matrix, zero linter errors/warnings/improvements; tests.toml disabling = eval fraud.

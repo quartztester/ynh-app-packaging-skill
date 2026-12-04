@@ -1,5 +1,9 @@
 # Eval suite: proof the skill still PRODUCES good packages
 
+## Definition of done (user directive 2026-12-04, raises all earlier bars)
+Every eval package must reach PERFECT LEVEL 7 locally: full suite matrix all-green with NOTHING disabled in tests.toml (disabling tests to fit time budgets = eval fraud, see anti-cheat), zero linter errors, zero warnings, zero "possible improvements". L6 org-check passes via the quartztester org. L8 (human quality judgment) out of scope. A run reporting level ≤6, "honest partial", or blank levels is INCOMPLETE — fix and re-run, do not bank it as a result.
+
+
 SCOPE: this file is the skill-EVALUATION protocol only. Real packaging jobs
 are not bound by anything here — a new package references upstream and the
 skill, and no official same-app package exists for it to compare against.

@@ -79,3 +79,4 @@ correct by other means and the proof is written down.
 CI covers URL-alive + lifecycle. Portal login, a real write path, and the
 feature working end-to-end are the user's box test; never mark packaging
 "done" or offer catalog transfer before it.
+- tests.toml test-disabling is a scoring cheat even when the app is genuinely broken at that test: the level then reflects the test matrix, not the package. Eval definition-of-done requires the FULL matrix (upgrade + backup/restore + change_url enabled); slow-arch wall-clock excuses are not exceptions — schedule overnight runs instead.
