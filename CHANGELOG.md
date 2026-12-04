@@ -3,3 +3,8 @@
 - .NET: inspect tarball layout first (v7+ = apphost+dll dir, not single-file; EXTRACT_BASE_DIR dead there); updater pin = package_info UpdateMethod=external, only read when payload lives in $install_dir/bin; wait_until --timeout=180 for first-boot migrations.
 - Traps: redaction truncates plain sha256 hex too (verified:true lies; verify digests by length/equality); `app change-url` hyphen; no `-F` on backup create/change-url.
 - Eval: Radarr suite 7/7 one-shot — *arr class transfer proven.
+
+## 3.16.0 (Gitea L8 run)
+- workflow: suite reinstalls over KEPT data_dir — CLI provisioning must be idempotent, never purge mid-probe; CLI is `app change-url` (hyphen).
+- ssowat: basic-auth strip → protect_against_basic_auth_spoofing=false + permission rebuild.
+- appcode: 644 bare binaries after setup_source; prove mount mode (root vs basepath) before choosing proxy_pass form; base64url secrets; read app CLI --help defaults.
