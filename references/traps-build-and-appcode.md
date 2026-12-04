@@ -92,3 +92,10 @@ Compile-time toolchain failures and app-level behavior bugs (auth, demo modes, t
 - Config smoke-test for env-driven Go daemons: run the binary's own migrate/dry-run subcommand (e.g. `miniflux -migrate`) as an early install step — it loads the whole env file and exits non-zero on the first invalid value, surfacing every typo'd/mistyped env var in seconds instead of at first-use.
 - Upstream API docs drift from the shipped release (Miniflux: documented `POST /v1/login` REMOVED in the version packaged) — verify every endpoint your install/postcheck calls against the source at the PINNED tag, not current docs.
 - Build-time RAM is probe-invisible, CI-fatal: cargo building a modest Rust server peaked 2.4GB RSS (measured in-probe) — verify the suite container's memory limit before trusting a probe-green build; `CARGO_BUILD_JOBS=1` roughly halves peak rustc RSS.
+
+## Rust/cargo builds from source (Vaultwarden run 2026-12-04)
+- CI memory: container `limits.memory: 80%` does NOT protect you — co-tenant load means the HOST OOM-killer takes final-crate rustc (~4.5GB at -j2). Ship `--jobs 1` + `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64` in the build env: measured peak 2.4GB, +wall accepted. Probe-green builds still die in-suite; measure RSS on the probe and budget for co-tenants.
+- Keep the cargo target-dir cache warm across same-version upgrades: do NOT patch Cargo.toml (mtime rewrite busts fingerprints = full rebuild); tune via env instead (`CARGO_PROFILE_RELEASE_LTO=false`, `OPT_LEVEL=2`).
+- `CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse` works on bookworm cargo 1.65 — skips the full crates.io git index clone, big fixed install-time win.
+- Silent-hang class: a daemon whose LOG_FILE is unwritable can stall with NO exit and NO log line (vaultwarden), so wait_until just times out. Pre-create+chown the log dir in install; don't back logs up; restore must recreate the dir app-owned AFTER ynh_restore's ownership replay.
+- `ynh_config_add` does NOT create the destination directory — `mkdir -p /etc/$app` (app-owned) before the first render or install dies at config time (bite confirmed via two separate runs).
