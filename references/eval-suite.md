@@ -42,6 +42,7 @@ good" stays a measured claim, not a memory. Score every run with
 | discourse | Ruby multi-daemon | IN PROGRESS (blind child; sidecar PG+Redis pattern proven on probe earlier) |
 
 Release mechanics: version lives in SKILL.md `metadata.version` as an INDENTED quoted string (`  version: "X.Y.Z"`) — bare `^version:` seds silently miss it; verify bumps post-push via `gh api repos/<o>/<r>/contents/SKILL.md` (raw.githubusercontent CDN lags minutes).
+Harness has NO `--only`/test-selection flag; the package's tests.toml IS the test selector — temporarily disable scenarios there for ~20-min single-test iterations, restore the full file before the final run (a green claim on a trimmed tests.toml is greenwashing).
 
 Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
 run-notes.md incl. stage-2 diff); e.g. quartztester/{opensearch_ynh,wireguard_ynh}.
