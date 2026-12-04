@@ -47,3 +47,7 @@
 ## 3.24.1 (jenkins close)
 - @privileged (not @clock) kills JVM deny-lists; @clock+EPERM boot-clean verified.
 - Probe-drift, pgrep-self-match, verdict-string display quirks documented.
+
+## 3.24.2 (transmission close-out)
+- proxy_redirect for path-prefix daemons; app-owned-state panel procedure; template-token env facts.
+- incus push -r no-op, redactor $() corruption, build-heavy suite time inflation.
