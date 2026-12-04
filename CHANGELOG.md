@@ -39,3 +39,7 @@
 
 ## 3.23.1 (Prowlarr perfect-7)
 - Verified .NET seccomp form (deny-only + EPERM, no allow-list); JVM counter-case pinned per-runtime.
+
+## 3.24.0 (Prowlarr+Radarr perfect-8 close)
+- Corrected seccomp rule: @all invalid on systemd 252 (empty allowlist = SIGSYS everything); @clock never deniable; verified deny form.
+- Stale-lint L5 trap (lint at start vs completion commit); generator-README gates L7; improvements = errors.
