@@ -13,3 +13,7 @@
 - Manifest: pattern FORBIDDEN on password questions (schema+linter lie, core crashes); [resources.database] type=postgresql naming; apt-before-database order.
 - Go class: binary's own migrate subcommand as env smoke test; verify API endpoints at pinned tag (upstream docs drift).
 - ssowat/workflow: core auto-migrates plain permission URIs at change-url — manual re-pins duplicate; verify via conf.json instead.
+
+## 3.17.0–3.18.0 (Miniflux L8 + Vaultwarden Rust class)
+- Miniflux: password-question pattern ban, resources naming/order, Go env smoke test, change-url URI auto-migration.
+- Vaultwarden: cargo OOM vs cgroup+co-tenants (j1+cg64, 2.4GB measured), cache-warm tuning (no Cargo.toml patches), sparse index, unwritable-LOG_FILE silent hang, config_add needs mkdir, tests.toml only-on-default raises.
