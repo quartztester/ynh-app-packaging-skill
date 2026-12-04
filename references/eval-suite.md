@@ -56,3 +56,4 @@ The decay triggers in SKILL.md (core release, helpers_version bump,
 package_check release, trixie, packaging v3) require rerunning at least one
 eval before trusting recipes; a patch to the Workflow section requires one
 eval run of any queued app before shipping.
+| jenkins | WAR + embedded Jetty + groovy provisioning | DONE L4 @121ad69: suite #4 all-green 42m (both installs/upgrade/backup-restore/change_url), linter OK 2 improvements; gaps: anonymous-200 contract, silent init.groovy.d failures, SystemCallFilter kills JVM, ports bare-key crash, SIGPIPE wait_until race |
