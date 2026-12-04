@@ -61,3 +61,8 @@ package_check release, trixie, packaging v3) require rerunning at least one
 eval before trusting recipes; a patch to the Workflow section requires one
 eval run of any queued app before shipping.
 | jenkins | WAR + embedded Jetty + groovy provisioning | DONE L4 @121ad69: suite #4 all-green 42m (both installs/upgrade/backup-restore/change_url), linter OK 2 improvements; gaps: anonymous-200 contract, silent init.groovy.d failures, SystemCallFilter kills JVM, ports bare-key crash, SIGPIPE wait_until race |
+
+## Harness hygiene (jenkins run-5 lessons)
+- Reused probe VMs carry stale hand-edited units/secrets — clean remove+reinstall before ANY verification run on a probe (probe-jenkins NRestarts 2100+ from drift nearly poisoned a verdict).
+- `pgrep -f 'package_check.sh <repo>'` self-matches your monitoring shell; match the lock-file PID or exact `bash ./package_check.sh` argv instead.
+- Summary verdict string `OK  (N possible improvements)` renders following Level lines blank — a display quirk, judge by linter section.

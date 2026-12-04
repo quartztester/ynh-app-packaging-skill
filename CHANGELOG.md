@@ -43,3 +43,7 @@
 ## 3.24.0 (Prowlarr+Radarr perfect-8 close)
 - Corrected seccomp rule: @all invalid on systemd 252 (empty allowlist = SIGSYS everything); @clock never deniable; verified deny form.
 - Stale-lint L5 trap (lint at start vs completion commit); generator-README gates L7; improvements = errors.
+
+## 3.24.1 (jenkins close)
+- @privileged (not @clock) kills JVM deny-lists; @clock+EPERM boot-clean verified.
+- Probe-drift, pgrep-self-match, verdict-string display quirks documented.
