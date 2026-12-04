@@ -51,3 +51,6 @@
 ## 3.24.2 (transmission close-out)
 - proxy_redirect for path-prefix daemons; app-owned-state panel procedure; template-token env facts.
 - incus push -r no-op, redactor $() corruption, build-heavy suite time inflation.
+
+## 3.24.3 (local-session re-merge)
+- Re-adopt upstream 3.24.2 after diverged local fork; transplant local-only lessons: IPFS Kubo recipe + upstream config-key grep rule (SKILL.md §2), Xvfb SIGSYS case folded into the deny-list trap bullet.

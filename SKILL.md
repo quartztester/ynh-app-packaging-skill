@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: "3.24.2"
+  version: "3.24.3"
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -38,7 +38,7 @@ git -C "$WORKSPACE/<app>_ynh" init -q    # the package gets its own history
 Never hand-write `manifest.toml` or `scripts/` from memory, never copy an older package's layout. Joining an existing half-done package? Clone the same way and diff: adopt every template file it lacks (`doc/`, `.github/`, `tests.toml`, dotfiles).
 
 ### 2. Package
-Edit the clone in place. Keep example_ynh's file set, names and v2 idioms (`ynh_config_add*`, `ynh_app_config_apply`, `ynh_systemctl`, `ynh_setup_source`). Every `ynh_*` call must exist in the local `helpers.v2.1.d` — hallucinated helpers are a hard linter failure. `scripts/verify_conformance.py` checks this plus the file set.
+Edit the clone in place. Keep example_ynh's file set, names and v2 idioms (`ynh_config_add*`, `ynh_app_config_apply`, `ynh_systemctl`, `ynh_setup_source`). Every `ynh_*` call must exist in the local `helpers.v2.1.d` — hallucinated helpers are a hard linter failure. The same discipline applies to UPSTREAM config keys: grep the app's config source struct at the pinned release tag before wiring a key — no linter catches a made-up key an upstream writer accepts silently (see app-recipes.md §IPFS Kubo). `scripts/verify_conformance.py` checks this plus the file set.
 Conformity is for the person who inherits the package next: they must understand it from one reading using only knowledge shared across packages — pick the mechanism that behaves identically in every package, never the clever generic one (https://forum.yunohost.org/t/11188; the doctrine the example exists to enforce).
 
 ### 3. Verify locally
