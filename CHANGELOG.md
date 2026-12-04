@@ -25,3 +25,6 @@
 - Ports: bare non-port key under [resources.ports] = port name, bool crashes compute_todos; exposed defaults false.
 - NEVER rehearse `yunohost app upgrade` without -u: silently fetches OFFICIAL catalog package.
 - ynh_systemctl --wait_until journal branch: journalctl|grep --quiet SIGPIPE (141) under pipefail = never matches; ship real log file via StandardOutput=append:.
+
+## 3.21.0 (Discourse finisher)
+- is-active + NRestarts sweep after install (suite green hides crash-looping sidekiq); in-container secret generation (host redactor corrupts pushed scripts).
