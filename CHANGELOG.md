@@ -20,3 +20,8 @@
 
 ## 3.19.0 (Discourse fix-run)
 - Env files must not contain PATH= (clobbers run_in_app PATH at next source); no invented helpers — grep helpers.d.
+
+## 3.20.0 (Jenkins probe run, rules drafted in-checkout by packaging child, curator-landed)
+- Ports: bare non-port key under [resources.ports] = port name, bool crashes compute_todos; exposed defaults false.
+- NEVER rehearse `yunohost app upgrade` without -u: silently fetches OFFICIAL catalog package.
+- ynh_systemctl --wait_until journal branch: journalctl|grep --quiet SIGPIPE (141) under pipefail = never matches; ship real log file via StandardOutput=append:.
