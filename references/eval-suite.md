@@ -38,8 +38,8 @@ good" stays a measured claim, not a memory. Score every run with
 |---|---|---|
 | opensearch | JVM | DONE skill 3.10.0: level 8, scorecard MEETS, 2h46; gaps → v3.13.0 |
 | wireguard | privileged/device | DONE skill 3.10.0: 5/5 (L6 ceiling), MEETS; gaps → v3.12.0 |
-| jellyfin or prowlarr | .NET | DONE (Prowlarr blind run 2026-12-03, green suite L6 @794f08a; gaps shipped into native-runtime-and-sidecars.md + traps-box-and-ops.md) |
-| discourse | Ruby multi-daemon | queued (heaviest; last) |
+| jellyfin or prowlarr | .NET | DONE (Prowlarr blind run 2026-12-03, green suite L6 @794f08a; Radarr transfer run 2026-12-04 suite 7/7 ONE-SHOT @6771af5 — class transfer achieved; v7 dir-layout/updater-pin/redaction-hex corrections in .NET section v3.15.0) |
+| discourse | Ruby multi-daemon | IN PROGRESS (blind child; sidecar PG+Redis pattern proven on probe earlier) |
 
 Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
 run-notes.md incl. stage-2 diff); e.g. quartztester/{opensearch_ynh,wireguard_ynh}.
