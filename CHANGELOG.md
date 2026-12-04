@@ -8,3 +8,8 @@
 - workflow: suite reinstalls over KEPT data_dir — CLI provisioning must be idempotent, never purge mid-probe; CLI is `app change-url` (hyphen).
 - ssowat: basic-auth strip → protect_against_basic_auth_spoofing=false + permission rebuild.
 - appcode: 644 bare binaries after setup_source; prove mount mode (root vs basepath) before choosing proxy_pass form; base64url secrets; read app CLI --help defaults.
+
+## 3.17.0 (Miniflux run, L6 green one-shot)
+- Manifest: pattern FORBIDDEN on password questions (schema+linter lie, core crashes); [resources.database] type=postgresql naming; apt-before-database order.
+- Go class: binary's own migrate subcommand as env smoke test; verify API endpoints at pinned tag (upstream docs drift).
+- ssowat/workflow: core auto-migrates plain permission URIs at change-url — manual re-pins duplicate; verify via conf.json instead.

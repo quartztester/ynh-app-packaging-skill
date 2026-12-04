@@ -40,6 +40,7 @@ good" stays a measured claim, not a memory. Score every run with
 | wireguard | privileged/device | DONE skill 3.10.0: 5/5 (L6 ceiling), MEETS; gaps → v3.12.0 |
 | jellyfin or prowlarr | .NET | DONE (Prowlarr blind run 2026-12-03, green suite L6 @794f08a; Radarr transfer run 2026-12-04 suite 7/7 ONE-SHOT @6771af5 — class transfer achieved; v7 dir-layout/updater-pin/redaction-hex corrections in .NET section v3.15.0) |
 | gitea (wizard-replacement, Go binary, git-over-HTTP) | interactive-install class | DONE: level 8, suite green in 2 runs @33af7cf; reinstall-over-kept-data + basic-auth-spoofing gaps shipped v3.16.0 |
+| miniflux (Go binary, env-only config, PG) | Go+SMTP class | DONE: suite run#1 7/7 @afc9818, run#2 certifying L7; password-pattern/resources traps shipped v3.17.0 |
 | discourse | Ruby multi-daemon | IN PROGRESS (blind child; sidecar PG+Redis pattern proven on probe earlier) |
 
 Release mechanics: version lives in SKILL.md `metadata.version` as an INDENTED quoted string (`  version: "X.Y.Z"`) — bare `^version:` seds silently miss it; verify bumps post-push via `gh api repos/<o>/<r>/contents/SKILL.md` (raw.githubusercontent CDN lags minutes).
