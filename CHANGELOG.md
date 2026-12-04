@@ -36,3 +36,6 @@
 
 ## 3.23.0 (eval bar raise)
 - Definition of done = perfect L7: full matrix, zero linter errors/warnings/improvements; tests.toml disabling = eval fraud.
+
+## 3.23.1 (Prowlarr perfect-7)
+- Verified .NET seccomp form (deny-only + EPERM, no allow-list); JVM counter-case pinned per-runtime.
