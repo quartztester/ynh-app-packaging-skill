@@ -77,6 +77,9 @@ eval run of any queued app before shipping.
 ## Harness hygiene (jenkins run-5 lessons)
 - Reused probe VMs carry stale hand-edited units/secrets — clean remove+reinstall before ANY verification run on a probe (probe-jenkins NRestarts 2100+ from drift nearly poisoned a verdict).
 - `pgrep -f 'package_check.sh <repo>'` self-matches your monitoring shell; match the lock-file PID or exact `bash ./package_check.sh` argv instead.
+- test_upgrade_from commits check out from the PACKAGE repo's own branches: pin the old version as a branch (e.g. xver-test) to force a REAL cross-version upgrade through the suite — the only way to exercise schema-migration paths (discourse 2026-12: ~700 migrations v2026.6.0 -> 2026.7.7 green).
+- tests.v1 schema allows only name/args in test_upgrade_from entries; a `url` key survives as an ⓘ 'possible improvement' which still blocks bare-OK.
+- `incus snapshot create` on a loaded box freezes the instance ~20 min (7GB diffs) — never snapshot mid-verification.
 - Summary verdict string `OK  (N possible improvements)` renders following Level lines blank — a display quirk, judge by linter section. Same class, opposite direction: linter JSON success=[qualify_for_level_7, level_8] with empty warnings can STILL render Level 7 blank + global 6 (transmission run 2) — linter JSON is ground truth for the verdict, never the rendered level table.
 - `incus file push -r dir/ container/dir/` silently no-ops on existing files (single-file push overwrites) — rm target or push files individually.
 - Host-side secret redactor rewrites `$(openssl rand ...)`-style generator patterns in host-written scripts BEFORE container push (literal `$(REDACTED)` on disk) — build secret literals IN-container.

@@ -75,3 +75,6 @@
 
 ## 3.24.3 (transmission close)
 - Level-render vs linter-JSON divergence both directions; eval_score.py scenarios_from_log cannot parse real package_check summary (manual mapping needed — script defect).
+
+## 3.24.4 (discourse close)
+- test_upgrade_from-from-own-branch trick for true cross-version upgrades; tests.v1 url-key ⓘ trap; snapshot-freeze hazard.
