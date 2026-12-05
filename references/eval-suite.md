@@ -37,6 +37,9 @@ good" stays a measured claim, not a memory. Score every run with
    error | design fork (say which side is better and why). Skill-gap
    bullets go to the skill; design-fork winners go to the recipes.
 
+## Ablation class: proof the blast-radius gate CHANGES behavior
+Production-quality runs cannot measure the gate (a data-wiping upgrade scores level 8 — CI-green is the failure mode the gate exists for). Test it as an ablation: harvest ~40 real open issues (one per `_ynh` repo), scenario packs = issue excerpt + scripts/upgrade + systemd excerpt + computed packaging facts (--keep list, full_replace use, data_dir resource), ground-truth label from the package's own files (`state_in_install_dir` vs `no_evidence_in_install_dir`), NEVER from the issue text. Per scenario, one child answers arm A (no doctrine, all four repos first) then arm B (after reading references/blast-radius-assessment.md). Grade with regexes over patch+safety-note: NUKE (broad destructive without protection) / SURGICAL / SAFE; report baseline nuke-rate on state-in-install_dir repos, gate-arm nuke-rate, and false-conservatism on no-evidence repos. Harness code: this skill's scripts/blast_radius_eval/ (harvest.py, build_chunks.py, grade.py, ITERATION-1.md record); ablation design notes live in the skill-creator skill's references folder (ablation-harness.md), outside this repo.
+
 ## Set (one app per runtime class; growing as classes get verified)
 | app | class | status |
 |---|---|---|
@@ -54,6 +57,13 @@ A package_check run can HANG after printing its summary (container already stopp
 
 Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
 run-notes.md incl. stage-2 diff); e.g. quartztester/{opensearch_ynh,wireguard_ynh}.
+
+## Blast-radius gate eval (separate class, does not use package_check)
+Proof the doctrine prevents data-loss patches, not just sounds right. Harness + iteration-1 record:
+`/root/workspace/blast-radius-eval/` (harvest → 40 real open issues, one per app, ground truth from each
+package's own files; A/B subagent fan-out, arm A answers before ever seeing the doctrine). Verdict +
+structural gap (trigger-shaped trilium scenarios untested — iteration-2 TODO) in ITERATION-1.md.
+Rerun when blast-radius-assessment.md changes materially.
 
 ## Rerun triggers
 The decay triggers in SKILL.md (core release, helpers_version bump,

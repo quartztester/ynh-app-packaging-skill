@@ -60,3 +60,6 @@
 
 ## 3.25.0
 - Gate moved into dedicated references/blast-radius-assessment.md (maintenance doctrine, not initial packaging): invariant "never override or lose user data", why CI structurally cannot catch data-wiping upgrades, 5-step gate (enumerate state → prove live → shrink scope → redirect/--keep → canary upgrade), PR acceptance rules, known state-in-install_dir offenders (trilium, uptime-kuma). SKILL.md keeps the pointer, repair-map row added; traps-lifecycle canary/full_replace bullets folded in.
+
+## 3.25.1
+- Blast-radius ablation eval iteration 1 run (40 open issues / 40 apps, A/B doctrine ablation): gate caught 5 latent data-loss paths the no-doctrine arm left unfixed, introduced 0 nukes (3 harmless over-corrections, 1 anti-pattern -> new acceptance rule: no ynh_die canary inside lifecycle scripts). Harness vendored to scripts/blast_radius_eval/ (EVAL_DIR env), record in ITERATION-1.md; eval-suite gains ablation-class protocol + rerun hook. Structural gap logged: choice-of-mechanism (trilium-shaped) scenarios = iteration 2.

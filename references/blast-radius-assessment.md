@@ -25,6 +25,17 @@ Trigger classes: `--full_replace`, `rm -rf`/`ynh_safe_rm` of an install or data 
 - PR body names: what lives under install/data dirs (with live-box evidence), why the chosen delete/replace scope touches none of it (or exactly how it is protected), canary upgrade result.
 - A fix whose scope exceeds the bug must justify the excess in one line; "CI is green" is not a justification.
 - If steps 1-2 are inconclusive, the fix ships in its SURGICAL form. Broad mechanisms ship only on provably ephemeral directories.
+- The gate protects state from deletion; it never adds new failure modes. A canary asserts (report and let the upgrade proceed or roll back through normal helpers) — do not `ynh_die` on a service-status check inside a lifecycle script, that converts downtime-avoidance into upgrade failure.
+
+## Eval coverage (what has actually been measured)
+
+Iteration 1 (2026-12-04, 40 open issues / 40 apps, A/B with-vs-without this file): gate caught all 5 latent
+data-loss paths a no-doctrine agent left unfixed (state under full_replace keep-list gaps, orphaned DB on
+dependency-major drop, unbacked safe_rm of a state subtree, unconditional re-render of a kept user config);
+zero nukes introduced, 3 harmless over-corrections + 1 above anti-pattern. NOT yet covered: the
+choice-of-mechanism failure (agent voluntarily picking full_replace to fix a stale-file crash — trilium
+shape); pinned scenarios for that class are the iteration-2 todo in the harness workspace
+(`/root/workspace/blast-radius-eval/`, ITERATION-1.md).
 
 ## Known state-in-install_dir offenders
 
