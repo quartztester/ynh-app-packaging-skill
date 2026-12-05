@@ -78,3 +78,6 @@
 
 ## 3.24.4 (discourse close)
 - test_upgrade_from-from-own-branch trick for true cross-version upgrades; tests.v1 url-key ⓘ trap; snapshot-freeze hazard.
+
+## 3.24.5 (cryptpad close)
+- Legit full-domain subdir exclusion pattern (evidence format); node nginx cache-header conflicts; hide_warnings subshell; LICENSE placeholder trap.
