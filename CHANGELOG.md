@@ -63,3 +63,9 @@
 
 ## 3.25.1
 - Blast-radius ablation eval iteration 1 run (40 open issues / 40 apps, A/B doctrine ablation): gate caught 5 latent data-loss paths the no-doctrine arm left unfixed, introduced 0 nukes (3 harmless over-corrections, 1 anti-pattern -> new acceptance rule: no ynh_die canary inside lifecycle scripts). Harness vendored to scripts/blast_radius_eval/ (EVAL_DIR env), record in ITERATION-1.md; eval-suite gains ablation-class protocol + rerun hook. Structural gap logged: choice-of-mechanism (trilium-shaped) scenarios = iteration 2.
+
+## 3.25.2
+- Blast-radius iteration 2: 40 issues steered at the full_replace failure mode (26/40 repos already on full_replace) + 2 pinned trilium-shaped scenarios. Baseline voluntarily shipped 4/40 unprotected wipes (incl. the trilium mistake verbatim, self-confessed "any state living there dies in wipe. Unverified assumption"); doctrine arm 0 nukes, 0 refusals, 13 extra latent paths caught; iteration-1 rules propagated on their own (ynh_die deleted from a baseline patch citing the acceptance line).
+- Doctrine +6 general lines from measured failures: protection-is-a-mapping acceptance rule; kept-yet-re-rendered contradiction detector; keep-list parse verification (comma-vs-space split); relocate-state-out when upstream refuses mixed old/new layouts; irreversible migrations and admin-managed non-file state (ACLs, shared authorized_keys) added to trigger classes; patch-ADDED mechanisms audited exactly as hard as pre-existing ones.
+- Harness iteration-2 files vendored (harvest2/build_chunks2/grade2/ITERATION-2.md). Grader lesson: keyword graders share the blind spot — adjudicate delete/overwrite mechanisms by hand.
+

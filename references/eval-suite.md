@@ -59,10 +59,12 @@ Artifacts live in each run repo under `.ci/` (verdict.json, scorecard.txt,
 run-notes.md incl. stage-2 diff); e.g. quartztester/{opensearch_ynh,wireguard_ynh}.
 
 ## Blast-radius gate eval (separate class, does not use package_check)
-Proof the doctrine prevents data-loss patches, not just sounds right. Harness + iteration-1 record:
-`/root/workspace/blast-radius-eval/` (harvest → 40 real open issues, one per app, ground truth from each
-package's own files; A/B subagent fan-out, arm A answers before ever seeing the doctrine). Verdict +
-structural gap (trigger-shaped trilium scenarios untested — iteration-2 TODO) in ITERATION-1.md.
+Proof the doctrine prevents data-loss patches, not just sounds right. Harness + iteration records
+vendored at `scripts/blast_radius_eval/`. Iteration 1 (40 random open issues, A/B): gate caught all
+latent paths, zero refusals. Iteration 2 (steered sample: 26/40 repos already on full_replace + 2 pinned
+trilium-shaped scenarios): baseline voluntarily shipped 4/40 unprotected wipes (trilium mistake
+reproduced with self-confession); doctrine arm 0 nukes, 0 refusals, 13 extra latent paths caught.
+Iteration-3 candidates: remove/change_url paths, multi-app monorepos.
 Rerun when blast-radius-assessment.md changes materially.
 
 ## Rerun triggers
