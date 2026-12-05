@@ -69,3 +69,6 @@
 - Doctrine +6 general lines from measured failures: protection-is-a-mapping acceptance rule; kept-yet-re-rendered contradiction detector; keep-list parse verification (comma-vs-space split); relocate-state-out when upstream refuses mixed old/new layouts; irreversible migrations and admin-managed non-file state (ACLs, shared authorized_keys) added to trigger classes; patch-ADDED mechanisms audited exactly as hard as pre-existing ones.
 - Harness iteration-2 files vendored (harvest2/build_chunks2/grade2/ITERATION-2.md). Grader lesson: keyword graders share the blind spot — adjudicate delete/overwrite mechanisms by hand.
 
+
+## 3.25.3
+- Four preventive doctrine lines from iteration-2 failure shapes (no eval rerun needed: additive guardrails, no mechanism-shape change): symlink delete-through guard (trailing-slash rm deletes THROUGH a symlinked state dir); destructive-ops-last ordering (nuke-then-fail leaves new files over old state, YunoHost does not auto-restore); backup/restore parity (state protected only when covered in upgrade keep AND backup scope AND restore re-creation with ownership before first start); refuse downgrade on forward-only schemas.
