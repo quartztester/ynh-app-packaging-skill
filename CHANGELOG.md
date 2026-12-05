@@ -72,3 +72,6 @@
 
 ## 3.25.3
 - Four preventive doctrine lines from iteration-2 failure shapes (no eval rerun needed: additive guardrails, no mechanism-shape change): symlink delete-through guard (trailing-slash rm deletes THROUGH a symlinked state dir); destructive-ops-last ordering (nuke-then-fail leaves new files over old state, YunoHost does not auto-restore); backup/restore parity (state protected only when covered in upgrade keep AND backup scope AND restore re-creation with ownership before first start); refuse downgrade on forward-only schemas.
+
+## 3.24.3 (transmission close)
+- Level-render vs linter-JSON divergence both directions; eval_score.py scenarios_from_log cannot parse real package_check summary (manual mapping needed — script defect).

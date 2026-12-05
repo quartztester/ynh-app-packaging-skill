@@ -77,7 +77,7 @@ eval run of any queued app before shipping.
 ## Harness hygiene (jenkins run-5 lessons)
 - Reused probe VMs carry stale hand-edited units/secrets — clean remove+reinstall before ANY verification run on a probe (probe-jenkins NRestarts 2100+ from drift nearly poisoned a verdict).
 - `pgrep -f 'package_check.sh <repo>'` self-matches your monitoring shell; match the lock-file PID or exact `bash ./package_check.sh` argv instead.
-- Summary verdict string `OK  (N possible improvements)` renders following Level lines blank — a display quirk, judge by linter section.
+- Summary verdict string `OK  (N possible improvements)` renders following Level lines blank — a display quirk, judge by linter section. Same class, opposite direction: linter JSON success=[qualify_for_level_7, level_8] with empty warnings can STILL render Level 7 blank + global 6 (transmission run 2) — linter JSON is ground truth for the verdict, never the rendered level table.
 - `incus file push -r dir/ container/dir/` silently no-ops on existing files (single-file push overwrites) — rm target or push files individually.
 - Host-side secret redactor rewrites `$(openssl rand ...)`-style generator patterns in host-written scripts BEFORE container push (literal `$(REDACTED)` on disk) — build secret literals IN-container.
 - C++/Rust-build packages: suite runs cost 2-4x the 30-60min estimate under sibling contention (~6 build steps x 35-50min); budget iteration caps accordingly or the child dies mid-suite (transmission run killed at restore rebuild, 4/7 green).
