@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: "3.24.3"
+  version: "3.25.0"
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -88,13 +88,15 @@ prompts: references/publish-and-catalog.md.
 Mechanics for each: references/workflow.md §Manual checks. CI already covers install variants, backup/restore, upgrade, change_url and the linter — don't re-run those by hand unless you are diagnosing a red scenario.
 
 ## What survives what
-`ynh_setup_source` re-extracts every pass; managed config is rewritten every pass; panel applies re-render from the archived tree; `settings.yml` survives upgrades and is wiped on remove; app data belongs in `$data_dir`, `--keep` is the only sanctioned mutable set inside `$install_dir`. Fix routing: app-code fix → `patches/<source_id>/`, real divergence → fork and pin in `[resources.sources]`, config → `conf/` template. Full doctrine: references/traps-lifecycle.md.
+`ynh_setup_source` re-extracts every pass; managed config is rewritten every pass; panel applies re-render from the archived tree; `settings.yml` survives upgrades and is wiped on remove; app data belongs in `$data_dir`, `--keep` is the only sanctioned mutable set inside `$install_dir`.
+**Blast-radius gate:** any maintenance change (fix/upgrade/enhancement) that deletes or replaces more than the bug requires — `full_replace`, `rm -rf` of a subtree, wipe-and-redeploy — requires the data-location audit, scope-shrink, and canary-upgrade gate in references/blast-radius-assessment.md BEFORE proposing. We never override or lose user data to ship a fix; CI provably cannot catch collateral data loss. Fix routing: app-code fix → `patches/<source_id>/`, real divergence → fork and pin in `[resources.sources]`, config → `conf/` template. Full doctrine: references/traps-lifecycle.md.
 
 ## Repair map — load the file matching the symptom
 | symptom | reference |
 |---|---|
 | helper name unknown, `__FOO__` templating, env quoting, config_panel.toml, systemd helper signatures, restore permissions | references/traps-helpers-and-panels.md |
 | what survives upgrade, backup/restore mechanics, canary, half-registered apps, remove cleanliness | references/traps-lifecycle.md |
+| fix/upgrade/enhancement touches install_dir or deletes-replaces anything; is full_replace safe here | references/blast-radius-assessment.md |
 | npm/bundler/python build failures, engine pins, SPA auth, demo modes, throttles, Laravel, root helpers, deb wrapping | references/traps-build-and-appcode.md |
 | driving yunohost ops (locks, PTY prompts, background jobs, op-log forensics), portal test hygiene | references/traps-box-and-ops.md |
 | 401s despite valid creds, injected/rewritten Authorization headers, permissions that don't gate, public URIs 302ing, regex URIs | references/ssowat-integration.md |
@@ -113,11 +115,13 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 - references/publish-and-catalog.md — the production path after green CI: public repo, human verification, org transfer (and what to do without membership), the two-job org-CI acceptance rule, the catalog PR template, forum + fediverse announcement, credential prompts.
 - references/app-recipes.md — verified builds and their quirks, one block per app class.
 - references/data-engine-recipes.md — engine-class builds (BEAM, ClickHouse, OpenSearch/JVM): kernel settings, lifecycle, hot-backup rules.
+- references/blast-radius-assessment.md — long-term maintenance doctrine: never lose user data to a fix. Data-location audit, scope-shrink, state redirection, canary upgrade, PR acceptance for any change that deletes/replaces beyond the bug.
 - references/eval-suite.md — pinned eval set + rerun protocol; `scripts/eval_score.py` scores one run against the rubric.
 - `scripts/` — `verify_conformance.py` (MUST: file set + hallucinated helpers + pins; STYLE: template cosmetics, advisory), `comment_cleanup.py` (comment budget; `--baseline` = delta vs example_ynh), `comment_gate.py` (proves a cleanup touched only comments), `pii_gate.sh` (pre-push PII sweep), `verify_skill_integrity.py` (this skill's own reference/link check).
 
 ## Maintaining this skill
-- Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, tag `v<x.y.z>`, `gh release create <tag>`.
+- Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, append the `## <version>` entry at the BOTTOM of `CHANGELOG.md`, tag `v<x.y.z>`, `gh release create <tag>`.
+- Re-syncing a diverged local skill dir after upstream rewrote its history (ahead N / behind M): a merge produces add/add conflicts everywhere — do not merge. Commit local edits first, prove per-lesson uniqueness by grepping upstream's clone for each local lesson's distinctive phrase (history being 'not an ancestor' does NOT mean the content is missing — rewritten history often carries reworded equivalents), then `git branch legacy-local HEAD` as the safety net, `git reset --hard origin/main`, and transplant only the lessons with zero upstream hits into their canonical files before the normal gates.
 - Backfilling older tags/releases: GitHub's Latest badge follows creation time, not semver — after cutting a late older release, re-assert it: `gh release edit <newest> --latest`.
 - One canonical home per trap: fold a lesson into the existing file and delete the duplicate instead of adding a parallel section. A rule earns a place only if a real live failure proved it or it covers a script every package ships.
 - Decay triggers — the skill is pinned to YNH 12 + helpers 2.1 and WILL rot; re-audit (`official-docs.md` procedure + rerun the eval set) on any of: a YunoHost core release (helpers move with it), example_ynh bumping `helpers_version`, a package_check release, the Debian 13/trixie base transition, or packaging v3 leaving experimentation (forum.yunohost.org/t/30114). `.github/workflows/skill-gates.yml` catches template drift automatically on every push.

@@ -54,3 +54,9 @@
 
 ## 3.24.3 (local-session re-merge)
 - Re-adopt upstream 3.24.2 after diverged local fork; transplant local-only lessons: IPFS Kubo recipe + upstream config-key grep rule (SKILL.md §2), Xvfb SIGSYS case folded into the deny-list trap bullet.
+
+## 3.24.4
+- Blast-radius gate in §What survives what: upgrade changes that delete/replace beyond the bug (full_replace, rm -rf install subtrees) need a data-location audit (systemd env, template render targets, live-box find) before proposing; CI+lint provably cannot catch collateral data loss (trilium_ynh PR#136 review).
+
+## 3.25.0
+- Gate moved into dedicated references/blast-radius-assessment.md (maintenance doctrine, not initial packaging): invariant "never override or lose user data", why CI structurally cannot catch data-wiping upgrades, 5-step gate (enumerate state → prove live → shrink scope → redirect/--keep → canary upgrade), PR acceptance rules, known state-in-install_dir offenders (trilium, uptime-kuma). SKILL.md keeps the pointer, repair-map row added; traps-lifecycle canary/full_replace bullets folded in.
