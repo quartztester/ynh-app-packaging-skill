@@ -82,11 +82,11 @@
 ## 3.25.6
 - scripts/completion_gate.sh: scripted exit-0 definition of done for a package (conformance, comments, manifest rules, catalog file set, logo geometry, exclusion gate, linter, PII, pushed/tag/About remote readback). Negative-tested: missing DESIGN/logo/autoupdate all flip it to FAIL + exit 1.
 
-## 3.25.8
-- traps-build-and-appcode: package_check host-disk floor + ENOSPC fake failures, SUCCESS/FAIL markers over blank level-table, verify_conformance cache-file cleanliness trap.
-
 ## 3.25.7
 - traps-box-and-ops: YNH 12 backup paths/list-shape/restore-argument/settings-in-archive, plus the empty-string equality canary trap.
+
+## 3.25.9
+- traps-build-and-appcode: package_check host-disk floor + ENOSPC fake failures, SUCCESS/FAIL markers over blank level-table, verify_conformance cache-file cleanliness trap.
 
 ## 3.25.8
 - traps-build-and-appcode: generated diffs must carry the `\ No newline at end of file` marker; audit upstream python pins against the CI matrix (py3.13 `cgi` removal); origin-hardcoded SPA → full-domain-only packaging; no-tag/no-version repos are the sole date-version exception.
