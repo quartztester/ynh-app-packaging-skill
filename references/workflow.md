@@ -71,3 +71,13 @@ Profile first, read only outliers: `find scripts conf -type f | xargs wc -l` per
 ## Catalog quality levels (0–8, bot-assigned)
 0 broken · 1 installable in ≥1 scenario · 2 all scenarios · 3 upgradable · 4 + backup/restore · 5 + no linter ERROR · 6 in YunoHost-Apps · 7 all tests pass and no linter warning · 8 maintained long-term. Level ≤4 hides the app from the catalog AND freezes upgrades for every installed instance. Never claim a level manually; the CI run is the only source.
 - Context compaction mid-packaging-job silently drops the SKILL.md ruleset while the summary keeps the mechanical state — post-compaction 'green' reports then miss rules that live only in SKILL.md (rule 10 logo/DESIGN.md, rule 9 tag+About, rule 7 comment cap all shipped-skipped in one scribe session). Re-read SKILL.md end-to-end and run scripts/verify_conformance.py + comment_cleanup.py + linter against the tree BEFORE any completion claim or final push; 'the matrix is green' covers steps 0-5, never the rule list.
+
+## Delegate these to BLIND subagents (author context biases them)
+Contract: pass ONLY paths + the environment contract in the kickoff; never the session narrative; a child's verdict is a self-report — parent re-verifies raw artifacts (summary table, gh api readback) before reporting anything.
+1. Ruleset compliance audit — child gets skill-checkout path + repo HEAD only, re-reads SKILL.md and checks every rule cold (version provenance, logo, tag/About, autoupdate, comment cap, DESIGN cites). Survives the parent's context loss; the author session always "remembers" rules as already-satisfied.
+2. Anti-cheat audit of a green run — repo + full package_check log + DESIGN.md, no authoring rationale; apply the box test to the diff.
+3. Blast-radius gate — adversarial "what user data dies on upgrade given this keep list + backup scope + restore re-creation" before proposing any full_replace/wipe change.
+4. Blind packager eval runs — see eval-suite.md; the production form of the same pattern.
+5. Live functional gate + logo vision sweep — URL + creds path only; neutral one-image vision questions (repo-hygiene). Author context normalizes anomalies ("that 302 is expected, I changed the path").
+Do NOT delegate: deterministic gates (verify_conformance/comment_cleanup/pii_gate/linter — no judgment to bias), the package_check runner itself (long background job), anything irreversible (push/transfer/catalog PR stay with the principal).
+Parallel fan-out works: one child per rule family (manifest/doc/hygiene), results reconcile in the parent.
