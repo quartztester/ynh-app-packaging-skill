@@ -82,6 +82,9 @@
 ## 3.25.6
 - scripts/completion_gate.sh: scripted exit-0 definition of done for a package (conformance, comments, manifest rules, catalog file set, logo geometry, exclusion gate, linter, PII, pushed/tag/About remote readback). Negative-tested: missing DESIGN/logo/autoupdate all flip it to FAIL + exit 1.
 
+## 3.25.7
+- traps-box-and-ops: YNH 12 backup paths/list-shape/restore-argument/settings-in-archive, plus the empty-string equality canary trap.
+
 ## 3.24.3 (transmission close)
 - Level-render vs linter-JSON divergence both directions; eval_score.py scenarios_from_log cannot parse real package_check summary (manual mapping needed — script defect).
 
