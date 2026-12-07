@@ -125,7 +125,5 @@ post. First paragraph = the Google snippet, so load it with the category words t
 same text to the fediverse post on their Lemmy/Mastodon account.
 
 ## Rehearse on a fork
-Dry-run the catalog diff against `$GH_ACCOUNT/apps` (fork of `YunoHost/apps`): branch off
-`upstream/main`, apply the three files, open the PR there, read the rendered body; only then send
-the same branch to `YunoHost/apps`.
-- Not-in-catalog linter critical is UNFIXABLE pre-registration: `Catalog infos` checks apps.toml membership, not manifest fields — a new package maxes out at `not in catalog` + `not flagged working` + `no category` regardless of correct `category`/`state` in the manifest. Zero-warning status only becomes reachable via the catalog PR itself; treat catalog-only criticals as the expected terminal linter state for a pre-registration package.
+Dry-run the catalog diff against `$GH_ACCOUNT/apps` (fork of `YunoHost/apps`): branch off `upstream/main`, apply the three files, open the PR there, read the rendered body; only then send the same branch to `YunoHost/apps`.
+- Not-in-catalog linter criticals are UNFIXABLE pre-registration: `Catalog infos` checks apps.toml membership, not manifest fields — correct `category`/`state` still leave `not in catalog`/`not flagged working`/`no category`. That trio is the expected terminal linter state until the catalog PR lands.
