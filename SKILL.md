@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.25.5
+  version: 3.25.6
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -117,7 +117,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 - references/data-engine-recipes.md — engine-class builds (BEAM, ClickHouse, OpenSearch/JVM): kernel settings, lifecycle, hot-backup rules.
 - references/blast-radius-assessment.md — long-term maintenance doctrine: never lose user data to a fix. Data-location audit, scope-shrink, state redirection, canary upgrade, PR acceptance for any change that deletes/replaces beyond the bug.
 - references/eval-suite.md — pinned eval set + rerun protocol; `scripts/eval_score.py` scores one run against the rubric.
-- `scripts/` — `verify_conformance.py` (MUST: file set + hallucinated helpers + pins; STYLE: template cosmetics, advisory), `comment_cleanup.py` (comment budget; `--baseline` = delta vs example_ynh), `comment_gate.py` (proves a cleanup touched only comments), `pii_gate.sh` (pre-push PII sweep), `verify_skill_integrity.py` (this skill's own reference/link check).
+- `scripts/` — `verify_conformance.py` (MUST: file set + hallucinated helpers + pins; STYLE: template cosmetics, advisory), `comment_cleanup.py` (comment budget; `--baseline` = delta vs example_ynh), `comment_gate.py` (proves a cleanup touched only comments), `pii_gate.sh` (pre-push PII sweep), `completion_gate.sh` (MUST: exit-0 definition of done, run last and paste output), `verify_skill_integrity.py` (this skill's own reference/link check).
 
 ## Maintaining this skill
 - Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, append the `## <version>` entry at the BOTTOM of `CHANGELOG.md`, tag `v<x.y.z>`, `gh release create <tag>`.
