@@ -84,3 +84,6 @@ Contract: pass ONLY paths + the environment contract in the kickoff; never the s
 5. Live functional gate + logo vision sweep — URL + creds path only; neutral one-image vision questions (repo-hygiene). Author context normalizes anomalies ("that 302 is expected, I changed the path").
 Do NOT delegate: deterministic gates (verify_conformance/comment_cleanup/pii_gate/linter — no judgment to bias), the package_check runner itself (long background job), anything irreversible (push/transfer/catalog PR stay with the principal).
 Parallel fan-out works: one child per rule family (manifest/doc/hygiene), results reconcile in the parent.
+
+## package_check "Instance is not running" at 0s on every test (2026-12-07)
+Not a script failure: the test VM died at boot — check `incus list` for stray containers from earlier crashed runs eating host RAM and free RAM (`free -g`) before blaming the package; delete strays and rerun. A "Global level 0 (Broken)" with every functional test OK is the linter-warning gate (pre-catalog warning), not a regression.
