@@ -52,7 +52,7 @@ Run the app once outside YunoHost on a scratch port with throwaway creds and exe
 - VERIFY the PR exists before reporting it: re-read the URL `gh pr create` printed (`gh pr view <n>`), and confirm the `!testme` comment drew badges.
 
 ## Verdicts — what counts as green
-Green is the COMPLETED run's final per-test summary. A run killed by timeout (rc=124) or still running has no verdict, and counting FAIL markers in a truncated log is a false green. Equally, a mid-log SUCCESS banner is not the verdict — per-test banners appear throughout a healthy run.
+package_check.sh exits 0 even when EVERY test fails (all installs dead, '--- FAIL ---' everywhere, scribe 2026-12) — the shell exit code is never a verdict; grep the final summary/per-test table for FAIL. Green is the COMPLETED run's final per-test summary. A run killed by timeout (rc=124) or still running has no verdict, and counting FAIL markers in a truncated log is a false green. Equally, a mid-log SUCCESS banner is not the verdict — per-test banners appear throughout a healthy run.
 
 ## Reviewer bar and comment budget
 - example_ynh is the architecture: same files, same names, same v2 idioms. A reviewer who did not write it must follow a script top to bottom in one read. Every major step gets its `ynh_script_progression "..."` line (the progress bar; `--weight=` on slow steps) — steps added without one read as un-finished template work.
