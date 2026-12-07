@@ -85,6 +85,10 @@
 ## 3.25.7
 - traps-box-and-ops: YNH 12 backup paths/list-shape/restore-argument/settings-in-archive, plus the empty-string equality canary trap.
 
+## 3.25.8
+- traps-build-and-appcode: generated diffs must carry the `\ No newline at end of file` marker; audit upstream python pins against the CI matrix (py3.13 `cgi` removal); origin-hardcoded SPA → full-domain-only packaging; no-tag/no-version repos are the sole date-version exception.
+- workflow: package_check's global pcheck lock — chain behind an active run, never delete the lock.
+
 ## 3.24.3 (transmission close)
 - Level-render vs linter-JSON divergence both directions; eval_score.py scenarios_from_log cannot parse real package_check summary (manual mapping needed — script defect).
 
