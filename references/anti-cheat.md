@@ -73,9 +73,11 @@ correct by other means and the proof is written down.
   is not verification.
 - `scripts/completion_gate.sh <repo> [--package-check-dir DIR] [--require-artifact]`
   scripts the mechanical part of this section: forbidden patterns (|| true,
-  set +e, expect_return_code, harness sniffing) and stale-green (tree newer
-  than the newest harness artifact). tests.toml disabling keys stay advisory
-  — legit exclusions exist; the report duty is yours.
+  set +e, harness sniffing) and stale-green (tree newer than the newest
+  harness artifact). expect_return_code and tests.toml disabling keys stay
+  advisory — asserting a real 401 or excluding an impossible scenario is
+  legitimate, and invented-vs-proven is judgment, which a grep must not
+  fake; the report duty stays yours.
 - Curl assertions must match the upstream route's method: GET on a POST-only
   endpoint (Symfony json_login check_path) answers 405, not 401 — pick an
   upstream public GET route and cite the source file in a comment.

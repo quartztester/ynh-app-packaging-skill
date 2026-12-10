@@ -54,7 +54,10 @@ if [[ -d scripts ]]; then
   hits=$(grep -nE '^[[:space:]]*set[[:space:]]+[-+]?e' scripts/* 2>/dev/null || true)
   [[ -n "$hits" ]] && note "'set +e' exit-code masking: $hits"
   hits=$(grep -n 'expect_return_code' tests.toml scripts/* 2>/dev/null || true)
-  [[ -n "$hits" ]] && note "expect_return_code present: $hits"
+  # advisory, not MUST: asserting a legit 401 on a protected endpoint is
+  # normal hygiene (official gitea_ynh) — invented-vs-proven needs judgment,
+  # which is exactly what this gate must NOT fake
+  [[ -n "$hits" ]] && warn "expect_return_code present — per anti-cheat the response must be proven upstream behavior, cite it in report/DESIGN: $hits"
   hits=$(grep -nE '^[[:space:]]*(only|exclude)[[:space:]]*=' tests.toml 2>/dev/null || true)
   [[ -n "$hits" ]] && warn "tests.toml test-disabling key — enumerate included/excluded + why in the report: $hits"
   hits=$(grep -rnE '/dev/lxd|/dev/incus|lxc-info|is_container|YNH_DEV' scripts/ 2>/dev/null || true)

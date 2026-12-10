@@ -272,6 +272,11 @@ def audit(repo, helpers=None):
         if not script.is_file() or script.name.startswith("."):
             continue
         name = script.name
+        # only bash files are bash-checked; data files in scripts/
+        # (.sql/.json/…) are not template furniture (gitea_ynh probe)
+        if name not in SIX + ("_common.sh",) and not name.endswith(".sh"):
+            infos.append(f"scripts/{name}: non-bash file in scripts/, bash checks skipped")
+            continue
         lines, titles, bad_len, inline = parse(script)
         tvals = [t for _, t in titles]
         for n, ln in bad_len:

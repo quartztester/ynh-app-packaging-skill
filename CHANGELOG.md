@@ -108,3 +108,8 @@
 - test_gates.py: polarity fixtures for both (planted zzqq key, planted || true, exclude key, --require-artifact); case() now dispatches .sh via bash.
 - traps-lifecycle: headless-app-gaining-web-UI upgrade transition is core-blocked (main-permission URL provisioned before scripts/upgrade sees old settings) — omit the upgrade-from or file a core issue, never hack the manifest.
 - workflow: pgrep-chained package_check waits self-deadlock (waiter cmdline matches its own pattern) — watch the harness's pcheck-*.lock instead; sed -i -n truncation trap; fleet-audit child loop contract (AUDIT_RULES.md once, per-child JSON schema, ls-remote readback); prune the WORKTREE before package_check (it tests the directory, not HEAD).
+
+## 3.26.1 (gitea validation close)
+- completion_gate.sh: expect_return_code MUST→advisory — official gitea_ynh asserts 401 on api + container-registry endpoints, normal hygiene; invented-vs-proven is judgment and a grep that fakes it trains agents to route around the gate. MUST kept for || true, set +e, harness sniffing.
+- verify_skill_integrity.py: scripts/ named in docs but absent on disk now fail (the 3.25.6 dangling-gate class); package-relative paths (_common.sh, sources.sh) allowlisted; test_gates.py registered in SKILL.md scripts list.
+- verify_conformance.py: non-bash files in scripts/ (.sql data files) no longer bash/shebang-checked (gitea_ynh fix_user_db_for_local_users.sql false-MUST x2).
