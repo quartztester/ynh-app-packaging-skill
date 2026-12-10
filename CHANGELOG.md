@@ -113,3 +113,6 @@
 - completion_gate.sh: expect_return_code MUST→advisory — official gitea_ynh asserts 401 on api + container-registry endpoints, normal hygiene; invented-vs-proven is judgment and a grep that fakes it trains agents to route around the gate. MUST kept for || true, set +e, harness sniffing.
 - verify_skill_integrity.py: scripts/ named in docs but absent on disk now fail (the 3.25.6 dangling-gate class); package-relative paths (_common.sh, sources.sh) allowlisted; test_gates.py registered in SKILL.md scripts list.
 - verify_conformance.py: non-bash files in scripts/ (.sql data files) no longer bash/shebang-checked (gitea_ynh fix_user_db_for_local_users.sql false-MUST x2).
+
+## 3.26.2 (anonymousoverflow 2026-12-10)
+- traps-helpers-and-panels: `--wait_until` + file `--log_path` tails `--lines=0` after start — a service printing its startup line once (example unit's `StandardOutput=append:`) intermittently never matches and dies at the CI 120s timeout; journal branch re-reads `journalctl --since` and is race-free. Fix = journal capture + `--log_path=systemd` + drop logrotate/--log/var-log plumbing.
