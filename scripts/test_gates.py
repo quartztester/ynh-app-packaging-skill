@@ -9,6 +9,7 @@ Usage: python3 scripts/test_gates.py [example_ynh-dir]
 Without example_ynh: comment_cleanup delta/absolute/vendored polarities.
 With it: also verify_conformance MUST/STYLE polarities on live copies.
 Exit 0 = all gates discriminate correctly."""
+import re
 import shutil
 import subprocess
 import sys
@@ -124,6 +125,7 @@ def upstream_key_polarities(td):
     (upstream / "cmd").mkdir(parents=True)
     (upstream / "cmd" / "main.go").write_text(
         "package main\n\nvar ListenAddr string\nvar DataDir string\n")
+    (upstream / ".env.example").write_text("LISTEN_ADDR=127.0.0.1\n")
     ok = td / "keys_ok"
     bad = td / "keys_bad"
     for d in (ok, bad):
@@ -133,10 +135,20 @@ def upstream_key_polarities(td):
             'listen_addr = "{{ .port }}"\ndata_dir = "/var/lib/__APP__"\n')
     (bad / "conf" / "app.toml").write_text(
         (bad / "conf" / "app.toml").read_text() + "zzqqinventedkey = true\n")
+    # env templates: contract = upstream .env-example keys; planted env-tier
+    # fabrication must be flagged even though 'key' appears in code tokens
+    (ok / "conf" / ".env.template").write_text(
+        "LISTEN_ADDR=127.0.0.1\nZZQQ_MADE_UP_TOKEN=true\n")
+    r = run("verify_conformance.py",
+            ["--upstream-src", str(upstream), "--strict-upstream", str(ok)])
+    if "ZZQQ_MADE_UP_TOKEN" not in r.stdout:
+        failures.append("FAIL planted env key not flagged:\n" + r.stdout)
+    if "key 'listen_addr'" in r.stdout:
+        failures.append("FAIL contract-backed env key false-flagged:\n" + r.stdout)
     # fixture is not a full package — assert on the key-check output only
     r = run("verify_conformance.py",
             ["--upstream-src", str(upstream), "--strict-upstream", str(ok)])
-    if "unseen in upstream" in r.stdout:
+    if re.search(r"unseen.*(listen_addr|data_dir)", r.stdout):
         failures.append("FAIL real keys flagged (false positive):\n" + r.stdout)
     case("fabricated key fails under --strict-upstream", "verify_conformance.py",
          ["--upstream-src", str(upstream), "--strict-upstream", str(bad)], 1)

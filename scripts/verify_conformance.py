@@ -24,7 +24,8 @@ NOT covered — do manually: PNG/logo validity, PII sweep, package_linter.
 Usage: verify_conformance.py [--upstream-src DIR] [--strict-upstream]
                              <repo-dir> [<repo-dir> ...]
        --upstream-src DIR: also CHECK conf/ template keys (toml/ini/json/
-       yaml) against DIR = upstream source checked out at the pinned
+       yaml, env-style matched first against upstream .env-example key
+       contract) against DIR = upstream source checked out at the pinned
        release tag. The linter cannot catch an invented key an upstream
        writer accepts silently (workflow step 2); this flags keys whose tokens
        appear nowhere in upstream code. Advisory CHECK lines by default
@@ -115,51 +116,84 @@ CONF_KEY_RES = {
 
 
 def upstream_code_tokens(src):
-    """Lowercased identifier multiset from upstream source files. .example
-    files count too — they mirror real keys. skip: proven too coarse
-    (config samples, docs) — tighten only on a demonstrated false-positive
-    class, never preemptively."""
+    """-> (code_tokens, env_tokens) lowercased identifier multisets from
+    upstream. code: source files (+ .example). env: keys of upstream
+    .env-style example files — the authoritative contract for env templates.
+    skip: proven too coarse (config samples, docs) — tighten only on a
+    demonstrated false-positive class, never preemptively."""
     from collections import Counter
-    toks = Counter()
+    toks, env_toks = Counter(), Counter()
     for f in src.rglob("*"):
         if not f.is_file() or set(f.parts) & UPSTREAM_SKIP_DIRS:
             continue
-        if f.suffix not in UPSTREAM_CODE_EXT and not f.name.endswith(".example"):
+        name = f.name.lower()
+        if ".env" in name and ("example" in name or "sample" in name or "dist" in name):
+            env_toks.update(m.lower() for m in re.findall(
+                r"^([A-Za-z_][A-Za-z0-9_]*)\s*=", f.read_text(errors="replace"), re.M))
+        if f.suffix not in UPSTREAM_CODE_EXT and not name.endswith(".example"):
             continue
         toks.update(t for t in re.findall(r"[a-z][a-z0-9_]+",
                                           f.read_text(errors="replace").lower()))
-    return toks
+    return toks, env_toks
+
+
+ENV_KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=", re.M)
+
+
+def _is_env_template(f):
+    n = f.name.lower()
+    return n.startswith(".env") or n.startswith("env") or n.endswith(".env") \
+        or n.endswith(".env.template") or n.endswith(".env.j2")
 
 
 def conf_template_keys(repo):
-    """-> [(relpath, key)] for conf/ templates of formats we parse. env-style
-    files are skipped: they are the app's own contract, not an upstream schema."""
+    """-> [(relpath, key, token_kind)] for conf/ templates of formats we
+    parse. env templates match against the upstream .env-example key
+    contract first (env), code identifiers second."""
     out = []
     for f in sorted((repo / "conf").rglob("*")) if (repo / "conf").is_dir() else []:
-        rx = CONF_KEY_RES.get(f.suffix)
-        if not (f.is_file() and rx):
+        if not f.is_file():
             continue
-        for m in rx.findall(f.read_text(errors="replace")):
+        rel = f"conf/{f.relative_to(repo / 'conf')}"
+        text = f.read_text(errors="replace")
+        if _is_env_template(f):
+            kind, rx = "env", ENV_KEY_RE
+        else:
+            kind, rx = "code", CONF_KEY_RES.get(f.suffix)
+        if not rx:
+            continue
+        for m in rx.findall(text):
             if "{{" not in m and "{%" not in m:
-                out.append((f"conf/{f.relative_to(repo / 'conf')}", m))
+                out.append((rel, m, kind))
     return out
 
 
-def upstream_key_checks(repo, tokens):
+def upstream_key_checks(repo, tokens, env_tokens):
     """-> list of 'conf/x.toml key 'a.b' unseen in upstream source' strings.
-    Tier 1: exact identifier token. Tier 2: token embedded in a longer
-    identifier (listen_addr vs ListenAddr/listenaddr)."""
+    Tier 1: exact identifier token (env kind checks the upstream .env
+    contract first). Tier 2: token embedded in a longer identifier
+    (listen_addr vs ListenAddr/listenaddr)."""
     out = []
     seen = set()
-    for rel, key in conf_template_keys(repo):
-        if (rel, key) in seen:
+    blob = None
+    for rel, key, kind in conf_template_keys(repo):
+        if (rel, key, kind) in seen:
             continue
-        seen.add((rel, key))
+        seen.add((rel, key, kind))
         parts = [p for p in re.split(r"[._-]+", key.lower()) if len(p) >= 3]
-        if not parts or any(tokens.get(p) for p in parts):
+        if not parts:
             continue
-        blob = "|" + "|".join(t for t in tokens if len(t) >= 3) + "|"
-        if any(re.search(p, blob) for p in parts):
+        tokmap = env_tokens if kind == "env" else tokens
+        if all(tokmap.get(p) for p in parts) or (kind == "env" and all(tokens.get(p) for p in parts)):
+            continue
+        if blob is None:
+            blob = "|" + "|".join(t for t in tokens if len(t) >= 3) + "|"
+        # tier 2 = whole-key join only (listen_addr ~ token 'listenaddr' or
+        # 'listen.address'); per-part substring is useless — parts like
+        # 'key'/'port' embed in almost any token (linkstack probe)
+        whole = [key.lower(), key.lower().replace(".", ""),
+                 key.lower().replace("_", "").replace("-", "")]
+        if any(w in blob for w in set(whole) if len(w) >= 5):
             continue
         out.append(f"{rel} key '{key}' unseen in upstream source")
     return out
@@ -330,10 +364,10 @@ def main():
             print(f"skip {root}: not a dir", file=sys.stderr)
     bad = 0
     helpers = available_helpers()
-    tokens = upstream_code_tokens(upstream_src) if upstream_src else None
+    tokens, env_tokens = upstream_code_tokens(upstream_src) if upstream_src else (None, None)
     for repo in repos:
         issues, styles, infos = audit(repo, helpers)
-        checks = upstream_key_checks(repo, tokens) if tokens else []
+        checks = upstream_key_checks(repo, tokens, env_tokens) if tokens else []
         if strict_up:
             issues += checks
         for msg in checks:
