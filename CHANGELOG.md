@@ -116,3 +116,7 @@
 
 ## 3.26.2 (anonymousoverflow 2026-12-10)
 - traps-helpers-and-panels: `--wait_until` + file `--log_path` tails `--lines=0` after start — a service printing its startup line once (example unit's `StandardOutput=append:`) intermittently never matches and dies at the CI 120s timeout; journal branch re-reads `journalctl --since` and is race-free. Fix = journal capture + `--log_path=systemd` + drop logrotate/--log/var-log plumbing.
+
+## 3.26.3 (anonymousoverflow live install 2026-12-10)
+- traps-box-and-ops: `/yunohost/api/login` is NOT the portal login — 401 for LDAP-verified creds in every shape; scripted SSO gates must use `/yunohost/portalapi/login` (`{"credentials":"user:pw"}` → yunohost.portal JWT). Verified end-to-end against a live gated app.
+- traps-box-and-ops: `yunohost user update` takes bare username, not email (`user info` accepts both); verify throwaway-user creds with `ldapwhoami` before blaming app auth.
