@@ -2,6 +2,18 @@
 
 What sticks, what reverts, what restore really executes.
 
+## Headless app gaining a web UI: upgrade-from CANNOT be declared
+Adding domain/path questions + a main-permission `url` to an app whose old
+commit never had them makes UPGRADE abort before scripts/upgrade runs: core
+(AppResourceManager) provisions the main permission URL first, and old
+settings have no domain/path to build it from (core automagic only covers
+full-domain apps filling `path` when `domain` exists — resources.py ~L704).
+No packaging-side fix exists (script never runs; questions not prompted
+pre-provisioning). If the headless state was never tagged/released, omit the
+test_upgrade_from entry and document in DESIGN Don't-break; if it WAS released
+the transition is genuinely broken upstream — file a core issue, don't hack
+the manifest.
+
 ## Editing an existing package safely (lessons from live upgrades):
 - Admin-owned config files (conf the operator edits after install, e.g. tunnel `[Peer]` sections): render IF MISSING only — install renders once, upgrade/restore never rewrite it, remove leaves it or asks. Reload in place where the app supports it (`wg syncconf $app <(wg-quick strip $app)`) instead of restarting. The render-if-missing guard is the contract: state it in doc/DESIGN.md "Don't break" and back it with a citation, so no future maintainer "simplifies" it into a re-render that silently deletes user state (wireguard_ynh blind run).
 - Subsequent ops (change_url/upgrade/remove/config-panel apply) run the

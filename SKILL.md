@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.25.9
+  version: 3.26.0
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -23,7 +23,7 @@ The workflow below is the skill. Everything else is lookup: open a reference onl
 
 ## Workflow — in order
 ### 0. Environment guard, before anything
-`yunohost --version` major 12 **and** `/usr/share/yunohost/helpers.v2.1.d/` exists. On mismatch stop: every trap in this skill is validated against that core only.
+Sync THIS skill's own checkout first: the local dir is a clone of the maintainer's skill repo and the user expects the latest published version — `git -C <skill dir> fetch && git status -sb`; when behind, update (see Maintaining this skill for divergence handling; parallel sessions may have uncommitted or unpushed lessons — commit them, never drop them). Then `yunohost --version` major 12 **and** `/usr/share/yunohost/helpers.v2.1.d/` exists. On mismatch stop: every trap in this skill is validated against that core only.
 
 ### 1. Bootstrap from a FRESH example_ynh — every time, no exceptions
 example_ynh is live upstream, not a snapshot to hoard. Clone it at the start of every packaging task:
@@ -104,6 +104,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 | mail hooks, outbound SMTP, pipe/VERP | references/postfix-integration.md |
 | container-only upstream, private sidecars, pinned runtimes, privileged/kernel-device apps | references/native-runtime-and-sidecars.md |
 | what admins do to installed apps (backups, moves, SFTP, relays, certs, migrations) | references/admin-ops-interface.md |
+| installed app broke right after a version-bump upgrade; upstream private or docker-only | references/upgrade-regression-forensics.md |
 | where implementation truth lives (core code, org repos, helpers) | references/core-internals-map.md |
 
 ## References — read on demand, not up front
@@ -117,11 +118,12 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 - references/data-engine-recipes.md — engine-class builds (BEAM, ClickHouse, OpenSearch/JVM): kernel settings, lifecycle, hot-backup rules.
 - references/blast-radius-assessment.md — long-term maintenance doctrine: never lose user data to a fix. Data-location audit, scope-shrink, state redirection, canary upgrade, PR acceptance for any change that deletes/replaces beyond the bug.
 - references/eval-suite.md — pinned eval set + rerun protocol; `scripts/eval_score.py` scores one run against the rubric.
-- `scripts/` — `verify_conformance.py` (MUST: file set + hallucinated helpers + pins; STYLE: template cosmetics, advisory), `comment_cleanup.py` (comment budget; `--baseline` = delta vs example_ynh), `comment_gate.py` (proves a cleanup touched only comments), `pii_gate.sh` (pre-push PII sweep), `completion_gate.sh` (MUST: exit-0 definition of done, run last and paste output), `verify_skill_integrity.py` (this skill's own reference/link check).
+- `scripts/` — `verify_conformance.py` (MUST: file set + hallucinated helpers + pins; STYLE: template cosmetics, advisory; `--upstream-src DIR` = advisory CHECK of conf/ keys against upstream source at the pinned tag, `--strict-upstream` promotes to MUST), `comment_cleanup.py` (comment budget; `--baseline` = delta vs example_ynh), `comment_gate.py` (proves a cleanup touched only comments), `pii_gate.sh` (pre-push PII sweep), `completion_gate.sh` (MUST: exit-0 definition of done + green-claim gate — forbidden fix patterns, stale-green vs newest package_check artifact, run last and paste output), `verify_skill_integrity.py` (this skill's own reference/link check).
 
 ## Maintaining this skill
 - Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, append the `## <version>` entry at the BOTTOM of `CHANGELOG.md`, tag `v<x.y.z>`, `gh release create <tag>`.
-- Re-syncing a diverged local skill dir after upstream rewrote its history (ahead N / behind M): a merge produces add/add conflicts everywhere — do not merge. Commit local edits first, prove per-lesson uniqueness by grepping upstream's clone for each local lesson's distinctive phrase (history being 'not an ancestor' does NOT mean the content is missing — rewritten history often carries reworded equivalents), then `git branch legacy-local HEAD` as the safety net, `git reset --hard origin/main`, and transplant only the lessons with zero upstream hits into their canonical files before the normal gates.
+- Diverged skill dir (ahead N / behind M) where neither side rewrote history (`git merge-base --is-ancestor` holds on both sides): plain `git rebase origin/main` after committing local edits — it lands clean when local and upstream commits touch disjoint files, and that is the common case for concurrent-session lesson commits.
+- Re-syncing a diverged local skill dir after upstream rewrote its history: a merge produces add/add conflicts everywhere — do not merge. Commit local edits first, prove per-lesson uniqueness by grepping upstream's clone for each local lesson's distinctive phrase (history being 'not an ancestor' does NOT mean the content is missing — rewritten history often carries reworded equivalents), then `git branch legacy-local HEAD` as the safety net, `git reset --hard origin/main`, and transplant only the lessons with zero upstream hits into their canonical files before the normal gates.
 - Backfilling older tags/releases: GitHub's Latest badge follows creation time, not semver — after cutting a late older release, re-assert it: `gh release edit <newest> --latest`.
 - One canonical home per trap: fold a lesson into the existing file and delete the duplicate instead of adding a parallel section. A rule earns a place only if a real live failure proved it or it covers a script every package ships.
 - Decay triggers — the skill is pinned to YNH 12 + helpers 2.1 and WILL rot; re-audit (`official-docs.md` procedure + rerun the eval set) on any of: a YunoHost core release (helpers move with it), example_ynh bumping `helpers_version`, a package_check release, the Debian 13/trixie base transition, or packaging v3 leaving experimentation (forum.yunohost.org/t/30114). `.github/workflows/skill-gates.yml` catches template drift automatically on every push.

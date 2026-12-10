@@ -21,7 +21,15 @@ actual failures.
 
 NOT covered — do manually: PNG/logo validity, PII sweep, package_linter.
 
-Usage: verify_conformance.py <repo-dir> [<repo-dir> ...]
+Usage: verify_conformance.py [--upstream-src DIR] [--strict-upstream]
+                             <repo-dir> [<repo-dir> ...]
+       --upstream-src DIR: also CHECK conf/ template keys (toml/ini/json/
+       yaml) against DIR = upstream source checked out at the pinned
+       release tag. The linter cannot catch an invented key an upstream
+       writer accepts silently (workflow step 2); this flags keys whose tokens
+       appear nowhere in upstream code. Advisory CHECK lines by default
+       (false positives are format quirks, not breakage); --strict-upstream
+       promotes them to MUST.
        An argument dir with no scripts/ or manifest.toml is scanned as a
        parent directory of repos.
 Exit:  0 = all clean, 1 = issues found (printed per repo).
@@ -89,6 +97,72 @@ def available_helpers():
             names |= set(re.findall(r"^((?:_)?ynh_[a-z0-9_]+)\(\)",
                                     f.read_text(errors="replace"), re.M))
     return names
+
+
+UPSTREAM_CODE_EXT = (".go", ".py", ".js", ".ts", ".rs", ".java", ".rb",
+                     ".php", ".c", ".h", ".cpp", ".cs", ".kt", ".ex", ".exs")
+UPSTREAM_SKIP_DIRS = {"node_modules", "vendor", "dist", "build", ".git",
+                      "docs", "doc", "examples", "example", "testdata",
+                      "test", "tests", "spec", "migrations"}
+CONF_KEY_RES = {
+    ".toml": re.compile(r"^([A-Za-z_][A-Za-z0-9_.\-]*)\s*=", re.M),
+    ".ini": re.compile(r"^([A-Za-z_][A-Za-z0-9_.\-]*)\s*=", re.M),
+    ".cfg": re.compile(r"^([A-Za-z_][A-Za-z0-9_.\-]*)\s*=", re.M),
+    ".json": re.compile(r'"([A-Za-z_][A-Za-z0-9_.\-]*)"\s*:'),
+    ".yaml": re.compile(r"^\s+([A-Za-z_][A-Za-z0-9_.\-]*):(?!\s*\{)", re.M),
+    ".yml": re.compile(r"^\s+([A-Za-z_][A-Za-z0-9_.\-]*):(?!\s*\{)", re.M),
+}
+
+
+def upstream_code_tokens(src):
+    """Lowercased identifier multiset from upstream source files. .example
+    files count too — they mirror real keys. skip: proven too coarse
+    (config samples, docs) — tighten only on a demonstrated false-positive
+    class, never preemptively."""
+    from collections import Counter
+    toks = Counter()
+    for f in src.rglob("*"):
+        if not f.is_file() or set(f.parts) & UPSTREAM_SKIP_DIRS:
+            continue
+        if f.suffix not in UPSTREAM_CODE_EXT and not f.name.endswith(".example"):
+            continue
+        toks.update(t for t in re.findall(r"[a-z][a-z0-9_]+",
+                                          f.read_text(errors="replace").lower()))
+    return toks
+
+
+def conf_template_keys(repo):
+    """-> [(relpath, key)] for conf/ templates of formats we parse. env-style
+    files are skipped: they are the app's own contract, not an upstream schema."""
+    out = []
+    for f in sorted((repo / "conf").rglob("*")) if (repo / "conf").is_dir() else []:
+        rx = CONF_KEY_RES.get(f.suffix)
+        if not (f.is_file() and rx):
+            continue
+        for m in rx.findall(f.read_text(errors="replace")):
+            if "{{" not in m and "{%" not in m:
+                out.append((f"conf/{f.relative_to(repo / 'conf')}", m))
+    return out
+
+
+def upstream_key_checks(repo, tokens):
+    """-> list of 'conf/x.toml key 'a.b' unseen in upstream source' strings.
+    Tier 1: exact identifier token. Tier 2: token embedded in a longer
+    identifier (listen_addr vs ListenAddr/listenaddr)."""
+    out = []
+    seen = set()
+    for rel, key in conf_template_keys(repo):
+        if (rel, key) in seen:
+            continue
+        seen.add((rel, key))
+        parts = [p for p in re.split(r"[._-]+", key.lower()) if len(p) >= 3]
+        if not parts or any(tokens.get(p) for p in parts):
+            continue
+        blob = "|" + "|".join(t for t in tokens if len(t) >= 3) + "|"
+        if any(re.search(p, blob) for p in parts):
+            continue
+        out.append(f"{rel} key '{key}' unseen in upstream source")
+    return out
 
 
 def audit(repo, helpers=None):
@@ -225,7 +299,26 @@ def audit(repo, helpers=None):
 
 
 def main():
-    roots = [Path(a) for a in sys.argv[1:]] or [Path.cwd()]
+    args = sys.argv[1:]
+    upstream_src, strict_up = None, False
+    if "--upstream-src" in args:
+        i = args.index("--upstream-src")
+        if i + 1 >= len(args):
+            print("--upstream-src needs a DIR argument", file=sys.stderr)
+            return 1
+        upstream_src = Path(args[i + 1])
+        del args[i:i + 2]
+    if "--strict-upstream" in args:
+        strict_up = True
+        args.remove("--strict-upstream")
+    if not upstream_src or not upstream_src.is_dir():
+        if upstream_src:
+            print(f"--upstream-src {upstream_src} not a dir", file=sys.stderr)
+            return 1
+    else:
+        print(f"upstream-key CHECK against {upstream_src} "
+              f"({'strict' if strict_up else 'advisory'})")
+    roots = [Path(a) for a in args] or [Path.cwd()]
     repos = []
     for root in roots:
         if (root / "scripts").is_dir() or (root / "manifest.toml").is_file():
@@ -237,8 +330,15 @@ def main():
             print(f"skip {root}: not a dir", file=sys.stderr)
     bad = 0
     helpers = available_helpers()
+    tokens = upstream_code_tokens(upstream_src) if upstream_src else None
     for repo in repos:
         issues, styles, infos = audit(repo, helpers)
+        checks = upstream_key_checks(repo, tokens) if tokens else []
+        if strict_up:
+            issues += checks
+        for msg in checks:
+            if not strict_up:
+                print(f"CHECK {repo.name}: {msg}")
         for msg in infos:
             print(f"INFO  {repo.name}: {msg}")
         for msg in styles:

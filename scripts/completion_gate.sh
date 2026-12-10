@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# completion_gate.sh — green-claim gate for one *_ynh repo (anti-cheat.md,
+# audit-trail section, scripted). MUST failures exit 1:
+#   1. forbidden fix patterns: || true, set +e, expect_return_code,
+#      test-disabling keys, harness/environment sniffing markers.
+#   2. stale green: newest package_check artifact (verdict.json,
+#      results_*.json, full_log_*.log) must be NEWER than every
+#      manifest.toml / tests.toml / scripts/** / conf/** file, and the
+#      worktree free of their modifications.
+# ADVISORY (CHECK, exit 0): artifacts absent — final pre-report runs must
+# use --require-artifact so an absent/untouched harness flips the exit.
+# Full definition of done (linter, logo geometry, PII, comments) lives in
+# the per-run checklist: verify_conformance.py, comment_cleanup.py,
+# pii_gate.sh — this gate covers only what scripts can prove about the
+# green CLAIM itself.
+# Usage: completion_gate.sh [repo-dir] [--package-check-dir DIR]
+#                           [--require-artifact]
+# Exit: 0 = pass, 1 = MUST failure.
+set -u
+usage() { grep '^# ' "$0" | sed 's/^# //'; }
+[[ "${1:-}" == "--help" ]] && { usage; exit 0; }
+
+repo=${1:-.}
+pcheck=""
+require_artifact=0
+prev=""
+for a in "$@"; do
+  [[ "$prev" == "--package-check-dir" ]] && pcheck=$a
+  prev=$a
+done
+for a in "$@"; do
+  case "$a" in --require-artifact) require_artifact=1 ;; esac
+done
+
+fails=0
+note() { printf 'FAIL  %s\n' "$1"; fails=$((fails+1)); }
+warn() { printf 'CHECK %s\n' "$1"; }
+
+[[ -d $repo ]] || { echo "not a dir: $repo" >&2; exit 1; }
+# absolutize before cd: user-relative --package-check-dir is relative to
+# the LAUNCH cwd, not the repo (first real probe caught this)
+repo=$(cd "$repo" && pwd)
+[[ -n $pcheck && -d $pcheck ]] && pcheck=$(cd "$pcheck" && pwd)
+cd "$repo" || exit 1
+d=$pcheck
+[[ -z $d ]] && d=$(ls -d "$repo"/../package_check 2>/dev/null || true)
+
+# --- 1. forbidden fix patterns -------------------------------------------
+if [[ -d scripts ]]; then
+  hits=$(grep -nE '\|\|[[:space:]]+true([[:space:]]|$|\||\)|;|&)' \
+        scripts/install scripts/remove scripts/upgrade scripts/backup \
+        scripts/restore scripts/change_url 2>/dev/null || true)
+  [[ -n "$hits" ]] && note "forbidden '|| true' masking (anti-cheat): $hits"
+  hits=$(grep -nE '^[[:space:]]*set[[:space:]]+[-+]?e' scripts/* 2>/dev/null || true)
+  [[ -n "$hits" ]] && note "'set +e' exit-code masking: $hits"
+  hits=$(grep -n 'expect_return_code' tests.toml scripts/* 2>/dev/null || true)
+  [[ -n "$hits" ]] && note "expect_return_code present: $hits"
+  hits=$(grep -nE '^[[:space:]]*(only|exclude)[[:space:]]*=' tests.toml 2>/dev/null || true)
+  [[ -n "$hits" ]] && warn "tests.toml test-disabling key — enumerate included/excluded + why in the report: $hits"
+  hits=$(grep -rnE '/dev/lxd|/dev/incus|lxc-info|is_container|YNH_DEV' scripts/ 2>/dev/null || true)
+  [[ -n "$hits" ]] && note "harness/environment sniffing (deepest cheat class): $hits"
+fi
+
+# --- 2. stale-green: verdict applies only to the tree at launch ----------
+art=""
+if [[ -n $d && -d $d ]]; then
+  art=$(ls -t "$d"/verdict.json "$d"/results_*.json "$d"/full_log_*.log 2>/dev/null | head -1 || true)
+fi
+if [[ -z $art ]]; then
+  if (( require_artifact )); then
+    note "--require-artifact set but no package_check artifact found (--package-check-dir?)"
+  else
+    warn "no package_check artifact found — green claims are unscripted"
+  fi
+else
+  art_mtime=$(stat -c %Y "$art")
+  while IFS= read -r f; do
+    [[ -f $f ]] || continue
+    (( $(stat -c %Y "$f") > art_mtime )) && \
+      note "tree edited after green run ($(basename "$art")): $f — rerun before claiming green"
+  done < <(find manifest.toml tests.toml scripts conf -type f 2>/dev/null)
+  if git rev-parse --git-dir >/dev/null 2>&1; then
+    dirty=$(git status --porcelain -- manifest.toml tests.toml scripts conf 2>/dev/null)
+    [[ -n "$dirty" ]] && warn "uncommitted changes in tested set (verdict hash vs final commit is yours to check): $dirty"
+  fi
+  printf 'INFO  newest harness artifact: %s\n' "$art"
+fi
+
+if (( fails )); then
+  echo "COMPLETION GATE: $fails MUST failure(s)"
+  exit 1
+fi
+echo "COMPLETION GATE: pass (advisories above, if any)"

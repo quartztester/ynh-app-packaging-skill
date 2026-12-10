@@ -71,6 +71,11 @@ correct by other means and the proof is written down.
   between tables (an `exclude` after a `[default.curl_tests]` header lands
   inside curl_tests and fails the schema), and eyeballing toml.dumps output
   is not verification.
+- `scripts/completion_gate.sh <repo> [--package-check-dir DIR] [--require-artifact]`
+  scripts the mechanical part of this section: forbidden patterns (|| true,
+  set +e, expect_return_code, harness sniffing) and stale-green (tree newer
+  than the newest harness artifact). tests.toml disabling keys stay advisory
+  — legit exclusions exist; the report duty is yours.
 - Curl assertions must match the upstream route's method: GET on a POST-only
   endpoint (Symfony json_login check_path) answers 405, not 401 — pick an
   upstream public GET route and cite the source file in a comment.

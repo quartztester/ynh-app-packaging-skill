@@ -62,7 +62,9 @@ def run(script, args):
 
 
 def case(name, script, args, want):
-    r = run(script, args)
+    interp = ["bash"] if script.endswith(".sh") else [sys.executable]
+    r = subprocess.run(interp + [str(HERE / script)] + args,
+                       capture_output=True, text=True)
     if r.returncode != want:
         failures.append(f"FAIL {name}: exit {r.returncode}, want {want}\n{r.stdout}")
 
@@ -117,11 +119,66 @@ def conformance_polarities(td, example_ynh):
          [str(broken)], 1)
 
 
+def upstream_key_polarities(td):
+    upstream = td / "upstream"
+    (upstream / "cmd").mkdir(parents=True)
+    (upstream / "cmd" / "main.go").write_text(
+        "package main\n\nvar ListenAddr string\nvar DataDir string\n")
+    ok = td / "keys_ok"
+    bad = td / "keys_bad"
+    for d in (ok, bad):
+        (d / "conf").mkdir(parents=True)
+        (d / "manifest.toml").write_text("packaging_format = 2\n")
+        (d / "conf" / "app.toml").write_text(
+            'listen_addr = "{{ .port }}"\ndata_dir = "/var/lib/__APP__"\n')
+    (bad / "conf" / "app.toml").write_text(
+        (bad / "conf" / "app.toml").read_text() + "zzqqinventedkey = true\n")
+    # fixture is not a full package — assert on the key-check output only
+    r = run("verify_conformance.py",
+            ["--upstream-src", str(upstream), "--strict-upstream", str(ok)])
+    if "unseen in upstream" in r.stdout:
+        failures.append("FAIL real keys flagged (false positive):\n" + r.stdout)
+    case("fabricated key fails under --strict-upstream", "verify_conformance.py",
+         ["--upstream-src", str(upstream), "--strict-upstream", str(bad)], 1)
+    r = run("verify_conformance.py",
+            ["--upstream-src", str(upstream), "--strict-upstream", str(bad)])
+    if "zzqqinventedkey" not in r.stdout:
+        failures.append("FAIL fabricated key not reported:\n" + r.stdout)
+
+
+def _gate_repo(td, name, install):
+    d = td / name
+    (d / "scripts").mkdir(parents=True)
+    (d / "scripts" / "install").write_text(install)
+    (d / "scripts" / "install").chmod(0o755)
+    (d / "manifest.toml").write_text("packaging_format = 2\n")
+    (d / "tests.toml").write_text('[test]\n')
+    return d
+
+
+def completion_gate_polarities(td):
+    clean = _gate_repo(td, "gate_ok", '#!/bin/bash\nynh_abort_if_errors\n')
+    cheat = _gate_repo(td, "gate_cheat",
+                       '#!/bin/bash\nynh_systemctl --command start || true\n')
+    disable = _gate_repo(td, "gate_disable", '#!/bin/bash\ntrue\n')
+    (disable / "tests.toml").write_text('[default]\nexclude = ["backup_restore"]\n')
+    case("clean repo passes", "completion_gate.sh", [str(clean)], 0)
+    case("'|| true' fails", "completion_gate.sh", [str(cheat)], 1)
+    r = subprocess.run(["bash", str(HERE / "completion_gate.sh"), str(disable)],
+                       capture_output=True, text=True)
+    if "CHECK" not in r.stdout or r.returncode != 0:
+        failures.append("FAIL tests.toml disabling not advisory-flagged:\n" + r.stdout)
+    case("--require-artifact with no harness dir fails", "completion_gate.sh",
+         [str(clean), "--require-artifact"], 1)
+
+
 def main():
     example_ynh = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         comment_polarities(td)
+        upstream_key_polarities(td)
+        completion_gate_polarities(td)
         if example_ynh:
             conformance_polarities(td, example_ynh)
         else:

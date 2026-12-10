@@ -100,3 +100,10 @@
 
 ## 3.24.5 (cryptpad close)
 - Legit full-domain subdir exclusion pattern (evidence format); node nginx cache-header conflicts; hide_warnings subshell; LICENSE placeholder trap.
+
+## 3.26.0
+- completion_gate.sh restored + green-claim gate: the 3.25.6 entry recorded a file that was never committed (SKILL.md's scripts/ line pointed at it for two releases — dangling-gate class). Now scripted from anti-cheat.md's audit-trail: forbidden fix patterns (|| true, set +e, expect_return_code, harness/environment sniffing), stale-green check (every manifest/tests/scripts/conf file must be older than the newest verdict.json/results_N.json/full_log_N.log), tests.toml disabling keys advisory, --require-artifact flips artifact-absence to MUST for final pre-report runs.
+- verify_conformance.py --upstream-src DIR [--strict-upstream]: conf/ toml/ini/json/yaml template keys matched against upstream source tokens at the pinned tag (exact + embedded-identifier tiers); closes the invented-key gap step 2 warns about. Advisory CHECK by default — format quirks would false-positive.
+- test_gates.py: polarity fixtures for both (planted zzqq key, planted || true, exclude key, --require-artifact); case() now dispatches .sh via bash.
+- traps-lifecycle: headless-app-gaining-web-UI upgrade transition is core-blocked (main-permission URL provisioned before scripts/upgrade sees old settings) — omit the upgrade-from or file a core issue, never hack the manifest.
+- workflow: pgrep-chained package_check waits self-deadlock (waiter cmdline matches its own pattern) — watch the harness's pcheck-*.lock instead; sed -i -n truncation trap; fleet-audit child loop contract (AUDIT_RULES.md once, per-child JSON schema, ls-remote readback); prune the WORKTREE before package_check (it tests the directory, not HEAD).
