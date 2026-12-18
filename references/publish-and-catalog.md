@@ -81,6 +81,7 @@ YunoHost/apps_tools and imports sibling `appslib`, so run it as `PYTHONPATH=. py
 false-pass traps: references/repo-hygiene.md §Catalog submission.
 
 **PR title:** `add <app name>`
+After the catalog PR is OPEN, delete the package repo's own `logos/` dir from every branch and push — the canonical logo now lives in the catalog's `logos/<id>.png` and the generated README already points there. Same branch-sync ritual as the DESIGN.md deletion (merge, never force over yunohost-bot's Auto-update READMEs commits; re-check open PRs still have a diff).
 
 **PR body — exactly this, nothing else:**
 ```

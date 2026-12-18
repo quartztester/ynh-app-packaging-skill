@@ -123,3 +123,6 @@
 
 ## 3.26.4 (anonymousoverflow catalog submission 2026-12-18)
 - publish-and-catalog §3 + rule 10: doc/DESIGN.md is a private pre-transfer authoring map — delete it from every branch of the org repo immediately after transfer, push, verify per-branch ls-tree, re-check open PRs still have a diff.
+
+## 3.26.5 (anonymousoverflow catalog PR 2026-12-18)
+- publish-and-catalog §5 + rule 10: after the catalog PR is OPEN, delete the package repo's logos/ dir from every branch (catalog logos/<id>.png is canonical; generated README points there). Merge, never force over yunohost-bot Auto-update READMEs commits.
