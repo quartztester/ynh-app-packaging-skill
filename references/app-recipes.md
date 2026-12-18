@@ -1,4 +1,5 @@
 # Per-app packaging recipes — verified builds (ynh-app-packaging)
+App-specific war stories; load only when packaging the named app or its family.
 
 ## Version pins (level-8 fleet census, 2026-11, 454 repos)
 - PHP: newest minor upstream supports; fleet majors are 8.5 (48% of php apps) / 8.4 / 8.3 / 8.2 — 79 repos use PHP at all.
@@ -7,15 +8,11 @@
 
 ## Flarum 2.0 (YunoHost-Apps)
 - LDAP login needs the Flarum-2 fork `yippy/flarum-ext-auth-ldap` (settings model is ONE JSON key `<extid>.domains`, array of domain objects, seed via SQL, MEMBER group id 3) — `tituspijean/flarum-ext-auth-ldap` (^1.0) is dead. Composer 1→2 mechanics: traps-build-and-appcode.md.
-- `config.php` `driver` MUST be `mariadb`: Flarum 2 gates JSON SQL dialect by driver name and MariaDB rejects `CAST(? AS JSON)` (500 db_error on posting). Set it in the install template AND rewrite the kept config.php on upgrade.
-- change_url must `flarum cache:clear` after rewriting config.php (compiled state caches the base URL); remove must `ynh_del_swap` (ynh_add_swap leaves `/swap_$app`, fstab entry and the .swap unit).
+- `config.php` `driver` MUST be `mariadb`: Flarum 2 gates JSON SQL dialect by driver name and MariaDB rejects `CAST(? AS JSON)` (500 db_error on posting). Set it in the install template AND rewrite the kept config.php on upgrade. change_url must `flarum cache:clear` after rewriting config.php (compiled state caches the base URL); remove must `ynh_del_swap` (ynh_add_swap leaves `/swap_$app`, fstab entry and the .swap unit).
 
 ## BiglyBT (feasibility probe, not built)
 - Upstream ships `BiglyBT_unix.tar.gz` — ~50 MB, arch-independent single tree, no bundled JRE (packaging shape = pinned JRE + one source, no build step); the URL is rolling-latest, so mirror it as a release asset to pin.
-- Control surface is AZMP (JSON-RPC, off by default, own user/pass). Its web UI plugin powers BiglySoft's HOSTED front-ends only — not self-hostable. No trusted-header hook, so expect a login page behind the portal, not SSO walk-in.
-- Sonarr/Radarr have no native client: glue is an azexec post-download hook or an AZMP↔Transmission-RPC shim. Where arr-facing BitTorrent is all that's wanted, qbittorrent_ynh/deluge_ynh already exist.
-
-Moved verbatim from SKILL.md on 2026-10-26. App-specific war stories; load only when packaging the named app or its family.
+- Control surface is AZMP (JSON-RPC, off by default, own user/pass). Its web UI plugin powers BiglySoft's HOSTED front-ends only — not self-hostable. No trusted-header hook, so expect a login page behind the portal, not SSO walk-in. Sonarr/Radarr have no native client: glue is an azexec post-download hook or an AZMP↔Transmission-RPC shim. Where arr-facing BitTorrent is all that's wanted, qbittorrent_ynh/deluge_ynh already exist.
 
 ## YNH 12.1 packaging details verified building anubis_ynh (nginx lua gate + Flask webui + sudo helper, 2026-10-10)
 - **WSGI servers drop underscore headers.** waitress silently discards `YNH_USER` (only RFC token chars). Re-forward in the app's nginx fragment: `proxy_set_header Ynh-User $http_ynh_user;` and read `request.environ["HTTP_YNH_USER"]` in Flask — dashed and underscored names both map to that WSGI key.
@@ -68,10 +65,7 @@ Moved verbatim from SKILL.md on 2026-10-26. App-specific war stories; load only 
 - API mode 500s on a deleted/nonexistent question ID: the SE API answers HTTP 200 with `items:[]` and `getQuestionContent` indexes `Results[0]` → gin-recovered `index out of range [0] with length 0` panic — upstream bug, not a packaging defect, don't chase it in QA. Never function-test with remembered question IDs (deleted ones return that same empty-200): mint a live ID from `api.stackexchange.com/2.3/questions?site=stackoverflow&order=desc&sort=activity&pagesize=1` first.
 
 ## Reference package built with this workflow
-plausible_ynh (https://github.com/quartztester/plausible_ynh): native Elixir/OTP release + ClickHouse, SSO walk-in, config panel, full lifecycle verified, catalog-ready assets.
-i2pd_ynh (https://github.com/quartztester/i2pd_ynh): upstream-deb wrapping — pinned per-arch deb + sha256, config-before-deb ordering, native AppArmor paths, coexistence ports with the java_i2p app.
-
-Learned building plausible_ynh (native Elixir/OTP + ClickHouse) 2026-10-10; verified by full install/backup/remove/restore/upgrade cycles. Re-verified applying ~ynh5 on the live server 2026-10-26.
+plausible_ynh (https://github.com/quartztester/plausible_ynh): native Elixir/OTP release + ClickHouse, SSO walk-in, config panel, full lifecycle verified incl. a live ~ynh5 re-verify, catalog-ready assets. i2pd_ynh (https://github.com/quartztester/i2pd_ynh): upstream-deb wrapping — pinned per-arch deb + sha256, config-before-deb ordering, native AppArmor paths, coexistence ports with the java_i2p app.
 
 ## RPC-on-live-node steps in upgrade scripts (~ynh5 finding, 2026-10-26)
 - `plausible rpc` provisioning (`Plausible.Release.YunohostSetup.provision_user`) executes on the LIVE node only. The upgrade script runs it BEFORE the service restart → every upgrade logs `WARNING --rpc-eval : RPC failed with reason :noconnection` + 'Could not re-provision the SSO account (non-fatal)' and skips it. REPO FIX PENDING: move the provisioning block AFTER the restart step (+ wait_for_url). Until then, re-run manually post-upgrade: `sudo -u plausible bash -c "set -a; source /var/www/plausible/env; set +a; cd /home/yunohost.app/plausible; /var/www/plausible/app/bin/plausible rpc 'Plausible.Release.YunohostSetup.provision_user(\"<email>\", \"<name>\")'"`.

@@ -44,22 +44,15 @@ approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never 
 gh api orgs/YunoHost-Apps/memberships/$GH_ACCOUNT        # 404 = not a member yet
 gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 ```
-Immediately after the transfer, delete `doc/DESIGN.md` on every branch of the org repo
-(main and testing) and push — the org repo carries only what reviewers and downstream
-maintainers need, and DESIGN.md is the agent's private authoring map: `git rm doc/DESIGN.md
-&& git commit -m "docs: drop DESIGN.md on org transfer"`. Verify with
-`git ls-tree origin/<branch> doc/` per branch, and re-check any open PR still has a diff
-after the branch sync.
+Immediately after the transfer, delete `doc/DESIGN.md` on every branch of the org repo (main and testing) and push — the org repo carries only what reviewers and downstream maintainers need; DESIGN.md is the agent's private authoring map. Verify per-branch with `git ls-tree origin/<branch> doc/`, and re-check any open PR still has a diff after the branch sync.
 Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without
 membership, do not stall: open the catalog PR first and mark the package `(pending org
 transfer)` — that is the accepted shape for a first contribution and how a newcomer gets
 noticed. Ask for an invite in the forum's Contribute Room, then transfer and continue at step 4.
-After transfer the repo has no fork link, so PRs are same-repo branches (`--head <branch>`, not
-`<you>:<branch>`).
+After transfer the repo has no fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`).
 
 ## 4. Org CI — acceptance is two jobs, one warning each
-In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment.
-The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**.
+In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**.
 
 Both jobs are passes when each ends green with **exactly one package_linter warning**:
 
