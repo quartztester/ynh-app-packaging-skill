@@ -44,6 +44,12 @@ approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never 
 gh api orgs/YunoHost-Apps/memberships/$GH_ACCOUNT        # 404 = not a member yet
 gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 ```
+Immediately after the transfer, delete `doc/DESIGN.md` on every branch of the org repo
+(main and testing) and push — the org repo carries only what reviewers and downstream
+maintainers need, and DESIGN.md is the agent's private authoring map: `git rm doc/DESIGN.md
+&& git commit -m "docs: drop DESIGN.md on org transfer"`. Verify with
+`git ls-tree origin/<branch> doc/` per branch, and re-check any open PR still has a diff
+after the branch sync.
 Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without
 membership, do not stall: open the catalog PR first and mark the package `(pending org
 transfer)` — that is the accepted shape for a first contribution and how a newcomer gets
@@ -77,7 +83,8 @@ they tested the app on their own machine and explicitly approved the PR. Three f
 Category comes from the catalog itself, not from the app's marketing: grep similar catalog
 apps' `category` lines (`office` for note/wiki apps — joplin, trilium, memos, silverbullet).
 Validate before pushing: `tomllib.loads()` the patched `apps.toml`, and run the catalog's own
-`catalog_linter.py` (exit 0 required, and prove it saw your entry). Mechanics and the
+`catalog_linter.py` (exit 0 required, and prove it saw your entry) — it lives in
+YunoHost/apps_tools and imports sibling `appslib`, so run it as `PYTHONPATH=. python3 catalog_linter.py -r <apps-clone>` from an apps_tools clone (a bare positional repo path is rejected; running the script standalone dies on ModuleNotFoundError appslib). Mechanics and the
 false-pass traps: references/repo-hygiene.md §Catalog submission.
 
 **PR title:** `add <app name>`

@@ -120,3 +120,6 @@
 ## 3.26.3 (anonymousoverflow live install 2026-12-10)
 - traps-box-and-ops: `/yunohost/api/login` is NOT the portal login — 401 for LDAP-verified creds in every shape; scripted SSO gates must use `/yunohost/portalapi/login` (`{"credentials":"user:pw"}` → yunohost.portal JWT). Verified end-to-end against a live gated app.
 - traps-box-and-ops: `yunohost user update` takes bare username, not email (`user info` accepts both); verify throwaway-user creds with `ldapwhoami` before blaming app auth.
+
+## 3.26.4 (anonymousoverflow catalog submission 2026-12-18)
+- publish-and-catalog §3 + rule 10: doc/DESIGN.md is a private pre-transfer authoring map — delete it from every branch of the org repo immediately after transfer, push, verify per-branch ls-tree, re-check open PRs still have a diff.
