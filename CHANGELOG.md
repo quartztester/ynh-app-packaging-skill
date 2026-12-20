@@ -168,3 +168,6 @@
   human verification gate and CI are the signal). Repos get the plain `<Name> package for YunoHost`
   description from the start; kept the hard-won fact that post-transfer metadata PATCH 404s unless
   the org grants admin, so descriptions must be final before transferring.
+
+## 3.29.1
+- Line-budget repair for 3.29.0 (gates re-run green before ship this time).

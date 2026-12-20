@@ -29,8 +29,7 @@ Only when the human won't share a cookie: attach to their own logged-in browser 
 2FA into an agent-controlled browser — that trades a forum-scoped credential for their whole GitHub identity.
 
 ## 1. Public repo — gate: local package_check green. Never ask permission to push.
-No beta banners or prefixes anywhere (user ruling 2026-12): repo description is plain
-`<Name> package for YunoHost` from the start.
+No beta banners or prefixes anywhere (user ruling 2026-12): description is plain `<Name> package for YunoHost` from the start.
 Push the working draft to `$GH_ACCOUNT/<upstream-name>_ynh` as a **public** repo as soon as it
 passes local package_check — standing approved, do not ask. Tag `v<version>-ynh<N>` + matching
 GitHub release (a tag without one is half-published), sources as release assets.
@@ -44,8 +43,7 @@ approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never 
 gh api orgs/YunoHost-Apps/memberships/$GH_ACCOUNT        # 404 = not a member yet
 gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 ```
-Post-transfer expect only `push` on the org repo unless the org grants admin: metadata PATCH
-(description, topics) then answers 404 — set the description right BEFORE transferring.
+Post-transfer expect only `push` unless the org grants admin: metadata PATCH (description, topics) then 404s — make the description final BEFORE transferring.
 `doc/DESIGN.md` is KEPT in the org repo — do NOT delete it at or after transfer (maintainer standing preference, 2026-12): it is the onboarding map for reviewers and downstream maintainers, and its rule-8 PII audit plus citation checks already make it fit to publish. It must survive every branch sync; re-verify citations against the tree whenever the package changes.
 Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without membership,
 do not stall: open the catalog PR first and mark the package `(pending org transfer)` — that is the
