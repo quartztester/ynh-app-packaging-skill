@@ -30,13 +30,13 @@ Only when the human won't share a cookie: attach to their own logged-in browser 
 GitHub identity.
 
 ## 1. Public repo — gate: local package_check green. Never ask permission to push.
+Personal-repo README: one banner line under the title, outside the read-me-generator markers (generator never touches it): `**WORKING BETA** — installed and working; not yet verified by YunoHost review.` DELETED in a commit made right before the §3 transfer call (transferring mid-edit strands it); org repo and catalog never show it (convention 2026-12).
 Push the working draft to `$GH_ACCOUNT/<upstream-name>_ynh` as a **public** repo as soon as it
 passes local package_check — standing approved, do not ask. Tag `v<version>-ynh<N>` + matching
 GitHub release (a tag without one is half-published), sources as release assets.
 
 ## 2. Human verification — gate: the human installed it. ASK before transferring.
-The human reads the diff and installs on their own machine — a real gate: present the evidence and
-stop. Nothing moves to the org (step 3) or catalog (step 5) until they confirm they tested it and
+The human reads the diff and installs on their own machine — a real gate: present the evidence and stop. Nothing moves to the org (step 3) or catalog (step 5) until they confirm they tested it and
 approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never paraphrase them.
 
 ## 3. Transfer — gate: explicit user approval + YunoHost-Apps membership

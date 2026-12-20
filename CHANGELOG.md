@@ -143,3 +143,13 @@
 
 ## 3.27.0 (maintainer policy flip 2026-12-20)
 - doc/DESIGN.md is now KEPT in the org repo: rule 10 + publish-and-catalog §3 inverted from 'private pre-transfer map, delete at transfer' to 'ships permanently' (maintainer standing preference). PII rule 8 and citation freshness still apply to it like any shipped file; §5 logos-deletion untouched, back-reference rewritten.
+
+## 3.28.0
+- Autoupdate doctrine (opengym post-mortem): rule 12 documents the central generator
+  (`apps_tools/autoupdate_app_sources.py`) silent-skip conditions; fleet scope must enumerate
+  maintainer-owned catalog apps, not the personal account (org transfer makes `quartztester/<repo>`
+  404 and audit-invisible). upstream-repo-staleness-triage.md gained the full eligibility/behavior
+  section + viability-verdict and duplicate-scan procedures.
+- WORKING BETA banner convention (user, 2026-12): personal repo README carries the banner line
+  under the title (outside generator markers); deleted in a pre-transfer commit so org repo and
+  catalog never show it. §1/§3 + workflow step 6.

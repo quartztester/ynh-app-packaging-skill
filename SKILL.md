@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.27.0
+  version: 3.28.0
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -54,6 +54,10 @@ One failing test at a time: read the per-test log, fix the cause in the repo (ne
 ### 6. Ship it to the catalog
 Green CI is the halfway point. Public repo → human verify → transfer to `YunoHost-Apps` →
 `!testme` in the org repo → catalog PR to `YunoHost/apps` → forum + fediverse announcement.
+The personal repo keeps a `**WORKING BETA** — installed and working; not yet verified by
+YunoHost review.` line under the README title (maintainer standing convention, 2026-12):
+honest signal while the package lives only on `quartztester`. The banner is DELETED in the
+transfer itself — the org repo and catalog must never show it (references/publish-and-catalog.md §1, §3).
 Pushing the working draft as a public personal repo is pre-approved; transferring to the org and
 opening the catalog PR each require explicit user approval AFTER the user has installed and
 tested the app on their own machine (references/publish-and-catalog.md §1–2, §5).
@@ -75,7 +79,7 @@ prompts: references/publish-and-catalog.md.
 9. **Publish as `$GH_ACCOUNT`:** PAT from `$GH_TOKEN_FILE` (never in a remote URL), author `$COMMIT_AUTHOR`, repo `<upstream-name>_ynh`, tag `v<version>-ynh<N>` verified on the remote, sources as release assets. Stage **explicit paths** — a blanket `git add -A` in a package dir commits package_linter's `.manifest.v2.schema.json`, `.tests.v1.schema.json`, `.config_panel.v1.schema.json` and `.spdx_licenses`, which is why all four are gitignored (references/repo-hygiene.md). Changes to an already published repo: verify on the box, commit, then wait for explicit user approval before pushing.
 10. **Ship the catalog set:** real `doc/screenshots/*.png` embedded in README.md (README_*.md extras are legacy — French lives in `description.fr`/`doc/*_fr.md`), square RGBA logo ≥180px with transparent corners, DESCRIPTION/ADMIN (+fr), canonical AGPL-3.0 LICENSE text, modes 755 for lifecycle scripts and 644 for `_common.sh`/`change_url`/`config`. Sourcing ladder and presentation rules: references/repo-hygiene.md. Then write `doc/DESIGN.md` — only AFTER package_check is green AND the comment/cleanup pass (rule 7) is done, so it documents the final code and its citations stay true; maintainer map, fixed slot order for cross-package comparison: references/design.md. `doc/DESIGN.md` SHIPS: it stays in the repo through org transfer and catalog (maintainer standing preference, 2026-12) — keep it PII-clean like any shipped file (rule 8) and citation-fresh at every fix. The package's own `logos/` dir is only a pre-catalog carrier: delete it from every branch once the catalog PR is open (references/publish-and-catalog.md §5).
 11. **Mail goes through the box's Postfix** when the app sends email: `127.0.0.1:25`, plaintext, no auth, never an external provider; From must be a domain the relay accepts (`app@<install-domain>` by default). Before deriving that From from `$domain`, check how the APP validates it: TLD-aware email validators (Joi `.email()`, isemail/isFQDN) match the TLD against the IANA list and reject CI's `app@sub.domain.tld`, killing the app at boot — when validation is strict, default the mail env pair (HOST + From) empty/optional and let the admin fill it per ADMIN.md. Prove it with a real send and a `status=sent` in mail.log: references/postfix-integration.md §Outbound.
-12. **Level 8 is sustained freshness, not day-one green.** The catalog bar is ≥level 5 for ~a year, bot-computed. So: every pinned source declares an `autoupdate.strategy` (stable tags/releases only; per-arch `asset` regex when assets differ — 90% of level-8 packages do), and `tests.toml` registers the previous `~ynh` tag's commit under `test_upgrade_from` (54% of level-8 packages, median 1 entry). Without both, the package decays out of level 8 within a year no matter how green its CI was.
+12. **Level 8 is sustained freshness, not day-one green.** The catalog bar is ≥level 5 for ~a year, bot-computed. So: every pinned source declares an `autoupdate.strategy` (stable tags/releases only; per-arch `asset` regex when assets differ — 90% of level-8 packages do), and `tests.toml` registers the previous `~ynh` tag's commit under `test_upgrade_from` (54% of level-8 packages, median 1 entry). Without both, the package decays out of level 8 within a year no matter how green its CI was. The autoupdate PR generator is `apps_tools/autoupdate_app_sources.py`: it silently skips any app whose catalog state isn't `working` or whose `[resources.sources.*]` lacks an `autoupdate` table — no error, no PR. Fleet re-scans must enumerate maintainer-owned repos from the catalog (`YunoHost/apps` apps.toml `maintainers`), not from the personal account: after org transfer the `quartztester/<repo>` clone 404s and the package becomes audit-invisible (opengym missed autoupdate exactly this way).
 
 ## Checks CI cannot make (do these on a live box)
 | check | pass condition |
@@ -108,6 +112,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 | what admins do to installed apps (backups, moves, SFTP, relays, certs, migrations) | references/admin-ops-interface.md |
 | installed app broke right after a version-bump upgrade; upstream private or docker-only | references/upgrade-regression-forensics.md |
 | service restart-loops and `wait_until` timeout only in CI, works on a real-domain box | references/workflow.md §Diagnosing a red install (CI-only boot death) |
+| "is this random `_ynh` package working?" / duplicate packages for one upstream | references/upstream-repo-staleness-triage.md §Viability verdict / §Duplicate scan |
 | where implementation truth lives (core code, org repos, helpers) | references/core-internals-map.md |
 
 ## References — read on demand, not up front
@@ -115,7 +120,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 - references/official-docs.md — index of every official dev-doc page plus documented-but-easily-missed facts (manifest keys, resources, helpers surface, hooks, dev environments, quality levels, doc-vs-box contradictions).
 - references/repo-hygiene.md — PII audit, logo/screenshot sourcing, portal tile, conformance sweeps, `tests.toml`, branch discipline, catalog submission and its PR.
 - references/ui-questions-panels-docs.md — install questions, config panels, ADMIN.md wording, and the standard for an admin GUI the package ships itself.
-- references/upstream-repo-staleness-triage.md — one lagging `_ynh` repo or the whole fleet: why it lags, is the update bot dead.
+- references/upstream-repo-staleness-triage.md — one lagging `_ynh` repo or the whole fleet: why it lags, is the update bot dead; viability verdict of any third-party package (host-side build+boot, no install); org-wide duplicate/overlap scan.
 - references/publish-and-catalog.md — the production path after green CI: public repo, human verification, org transfer (and what to do without membership), the two-job org-CI acceptance rule, the catalog PR template, forum + fediverse announcement, credential prompts.
 - references/app-recipes.md — verified builds and their quirks, one block per app class.
 - references/data-engine-recipes.md — engine-class builds (BEAM, ClickHouse, OpenSearch/JVM): kernel settings, lifecycle, hot-backup rules.
