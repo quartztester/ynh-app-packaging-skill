@@ -178,3 +178,6 @@
 ## 3.30.0
 - completion_gate.sh MUST #3: `doc/DESIGN.md` present and template-complete (3 H2 sections + all 13 Decisions slots) — user ruling 2026-12-20: the maintainer map is part of done, not optional catalog garnish.
 - Rule 10 logo line: explicit no-upstream-logo fallback (original flat SVG glyph → `rsvg-convert` 512px PNG), pointer only — ladder itself already in repo-hygiene.md.
+
+## 3.30.1
+- Rule 10 logo clause: SVG is scratch only — commit the rendered PNG alone (user ruling 2026-12-20).
