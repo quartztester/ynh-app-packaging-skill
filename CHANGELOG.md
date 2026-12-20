@@ -153,3 +153,9 @@
 - WORKING BETA banner convention (user, 2026-12): personal repo README carries the banner line
   under the title (outside generator markers); deleted in a pre-transfer commit so org repo and
   catalog never show it. §1/§3 + workflow step 6.
+
+## 3.28.1
+- WORKING BETA carrier corrected (user, 2026-12): the banner lives in the GitHub About
+  (description) as `WORKING BETA <Name> package for YunoHost`, NOT the README. Strip it with
+  `gh repo edit --description` BEFORE transferring — after transfer the maintainer may hold only
+  push on the org repo and metadata PATCH answers 404 (hastebin-ansi transfer proved this live).

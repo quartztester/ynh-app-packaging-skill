@@ -30,7 +30,7 @@ Only when the human won't share a cookie: attach to their own logged-in browser 
 GitHub identity.
 
 ## 1. Public repo — gate: local package_check green. Never ask permission to push.
-Personal-repo README: one banner line under the title, outside the read-me-generator markers (generator never touches it): `**WORKING BETA** — installed and working; not yet verified by YunoHost review.` DELETED in a commit made right before the §3 transfer call (transferring mid-edit strands it); org repo and catalog never show it (convention 2026-12).
+Personal-repo About (description): `WORKING BETA <Name> package for YunoHost` while on `quartztester`; strip via `gh repo edit --description` BEFORE the transfer call (§3) — post-transfer PATCH 404s without org admin (hastebin-ansi 2026-12). Org repo and catalog never show the prefix (convention 2026-12).
 Push the working draft to `$GH_ACCOUNT/<upstream-name>_ynh` as a **public** repo as soon as it
 passes local package_check — standing approved, do not ask. Tag `v<version>-ynh<N>` + matching
 GitHub release (a tag without one is half-published), sources as release assets.
@@ -42,13 +42,14 @@ approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never 
 ## 3. Transfer — gate: explicit user approval + YunoHost-Apps membership
 ```bash
 gh api orgs/YunoHost-Apps/memberships/$GH_ACCOUNT        # 404 = not a member yet
+gh repo edit $GH_ACCOUNT/<app>_ynh --description "<Name> package for YunoHost"   # strip WORKING BETA prefix FIRST — post-transfer PATCH 404s without org admin
 gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 ```
 `doc/DESIGN.md` is KEPT in the org repo — do NOT delete it at or after transfer (maintainer standing preference, 2026-12): it is the onboarding map for reviewers and downstream maintainers, and its rule-8 PII audit plus citation checks already make it fit to publish. It must survive every branch sync; re-verify citations against the tree whenever the package changes.
-Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without
-membership, do not stall: open the catalog PR first and mark the package `(pending org
-transfer)` — that is the accepted shape for a first contribution and how a newcomer gets
-noticed. Ask for an invite in the forum's Contribute Room, then transfer and continue at step 4.
+Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without membership,
+do not stall: open the catalog PR first and mark the package `(pending org transfer)` — that is the
+accepted shape for a first contribution and how a newcomer gets noticed. Ask for an invite in the
+forum's Contribute Room, then transfer and continue at step 4.
 After transfer the repo has no fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`).
 
 ## 4. Org CI — acceptance is two jobs, one warning each

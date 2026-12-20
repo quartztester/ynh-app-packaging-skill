@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.28.0
+  version: 3.28.1
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -54,10 +54,12 @@ One failing test at a time: read the per-test log, fix the cause in the repo (ne
 ### 6. Ship it to the catalog
 Green CI is the halfway point. Public repo → human verify → transfer to `YunoHost-Apps` →
 `!testme` in the org repo → catalog PR to `YunoHost/apps` → forum + fediverse announcement.
-The personal repo keeps a `**WORKING BETA** — installed and working; not yet verified by
-YunoHost review.` line under the README title (maintainer standing convention, 2026-12):
-honest signal while the package lives only on `quartztester`. The banner is DELETED in the
-transfer itself — the org repo and catalog must never show it (references/publish-and-catalog.md §1, §3).
+The personal repo's GitHub About (description) carries the beta prefix — `WORKING BETA <Name>
+package for YunoHost` (maintainer standing convention, 2026-12): honest signal while the package
+lives only on `quartztester`. The prefix is STRIPPED before the transfer (`gh repo edit
+--description "<Name> package for YunoHost"`, §1/§3) — after transfer you may hold only `push`
+on the org repo and every metadata PATCH answers 404 (hastebin-ansi, 2026-12), so "remove later"
+is not available.
 Pushing the working draft as a public personal repo is pre-approved; transferring to the org and
 opening the catalog PR each require explicit user approval AFTER the user has installed and
 tested the app on their own machine (references/publish-and-catalog.md §1–2, §5).
