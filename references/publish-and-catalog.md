@@ -54,16 +54,7 @@ After transfer the repo has no fork link, so PRs are same-repo branches (`--head
 ## 4. Org CI — acceptance is two jobs, one warning each
 In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**.
 
-Both jobs are passes when each ends green with **exactly one package_linter warning**:
-
-```
-not in YunoHost's application catalog
-```
-
-That warning is structural — the app cannot be checked against a catalog it is not in yet. Any
-*other* ✘/⚠ line is a defect: read the per-test log, fix in the repo, re-push, re-comment.
-Judge the completed per-test summary; a run still in progress, a timeout, or the first SUCCESS
-banner in the log is not a verdict.
+Both jobs are passes when each ends with the completed per-test summary all-OK and **exactly the catalog trio** in the linter output — the structural `not in YunoHost's application catalog` critical/error/warning, unfixable until §5 lands. The run BADGE will still read `failure` with `Global level: 0 (Broken)`: yunorunner's rule is `done = level > 4` and the catalog trio blanks level 1 (see workflow.md §Verdicts) — judge the per-test table, never the badge, and never 'fix' the package against that finding. Any *other* ✘/⚠ line is a defect: read the per-test log, fix in the repo, re-push, re-comment. A run still in progress or a timeout is not a verdict; trixie-runner queue jams of hours are common infra, not your package.
 
 ## 5. Catalog PR — gate: explicit user approval + catalog_linter exit 0
 PR to [YunoHost/apps](https://github.com/YunoHost/apps). NEVER open it before the user confirmed
@@ -79,6 +70,8 @@ Validate before pushing: `tomllib.loads()` the patched `apps.toml`, and run the 
 `catalog_linter.py` (exit 0 required, and prove it saw your entry) — it lives in
 YunoHost/apps_tools and imports sibling `appslib`, so run it as `PYTHONPATH=. python3 catalog_linter.py -r <apps-clone>` from an apps_tools clone (a bare positional repo path is rejected; running the script standalone dies on ModuleNotFoundError appslib). Mechanics and the
 false-pass traps: references/repo-hygiene.md §Catalog submission.
+- The catalog PR comes from the fork — direct pushes to YunoHost/apps are denied: `gh pr create -R YunoHost/apps --base main --head $GH_ACCOUNT:<branch>`. Sync the fork's main to upstream/main BEFORE opening: a PR pins its base sha at creation, so a stale fork main bloats the diff with unrelated upstream commits and moving fork main afterwards does NOT unpin it — close and reopen the PR.
+- Catalog-repo Actions checks can fail on GitHub-side infra (runner hitting HTTP 503 cloning the repo, git exit 128 in the annotations) — read `gh api repos/YunoHost/apps/commits/<sha>/check-runs` + `/check-runs/<id>/annotations` before blaming the diff. Contributors cannot rerun org-side runs (admin-only): push an empty commit to the PR branch to re-fire the checks.
 
 **PR title:** `add <app name>`
 After the catalog PR is OPEN, delete the package repo's own `logos/` dir from every branch and push — the canonical logo now lives in the catalog's `logos/<id>.png` and the generated README already points there. Same branch-sync ritual as the DESIGN.md deletion (merge, never force over yunohost-bot's Auto-update READMEs commits; re-check open PRs still have a diff).

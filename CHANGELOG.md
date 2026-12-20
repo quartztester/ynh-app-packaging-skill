@@ -130,3 +130,6 @@
 ## 3.26.6 (forum-post directive, user 2026-12-18)
 - publish-and-catalog §6: forum title formula `[<App Name>] <2-5 word description>`; Tags `["Apps", "English"]`; body first paragraph follows the short-description style rules.
 - repo-hygiene: Short-description style bullet (tile/forum/blurb): what the app is/does/allows; no free/libre/self-hosted noise, no "Web app to..." prefixes, no single-word+software/server/system shells, no tech-stack mentions, no fuzzy adjectives (lightweight/simple/best/easy).
+
+## 3.26.7 (detailed-description directive, user 2026-12-18)
+- repo-hygiene: Detailed-description style bullet (doc/DESCRIPTION.md): is/does/allows focus + real multi-line feature list; related-software pointers (clients/companion apps) encouraged; tech under the hood secondary; strip self-hosted/libre claims incl. upstream copy-pasta "self-hostable"; no leading-space list items (code-block render); headings level 3+ (### Features); description.fr REQUIRES DESCRIPTION_fr.md.

@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.26.6
+  version: 3.26.7
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -57,8 +57,10 @@ Green CI is the halfway point. Public repo → human verify → transfer to `Yun
 Pushing the working draft as a public personal repo is pre-approved; transferring to the org and
 opening the catalog PR each require explicit user approval AFTER the user has installed and
 tested the app on their own machine (references/publish-and-catalog.md §1–2, §5).
-Org CI passes as two green jobs (bookworm, trixie) with exactly one linter warning each, the
-pre-catalog `not in YunoHost's application catalog`. PR template, transfer gate, credential
+Org CI acceptance is the per-test table, not the badge: pre-registration yunorunner badges every run
+`failure` (level>4 rule + the not-in-catalog critical), so a pass is the completed per-test summary
+all-OK on both bookworm and trixie with only the catalog trio in the linter output
+(references/publish-and-catalog.md §4, workflow.md §Verdicts). PR template, transfer gate, credential
 prompts: references/publish-and-catalog.md.
 
 ## Rules that break a package if ignored
