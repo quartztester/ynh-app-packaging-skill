@@ -171,3 +171,6 @@
 
 ## 3.29.1
 - Line-budget repair for 3.29.0 (gates re-run green before ship this time).
+
+## 3.29.2
+- Badge-poll pitfall: settle predicate must exclude running/scheduled/queued too (false-SETTLED seen live).
