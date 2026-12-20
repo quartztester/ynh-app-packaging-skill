@@ -7,6 +7,8 @@
 #      results_*.json, full_log_*.log) must be NEWER than every
 #      manifest.toml / tests.toml / scripts/** / conf/** file, and the
 #      worktree free of their modifications.
+#   3. doc/DESIGN.md present and template-complete (references/design.md):
+#      all three H2 sections and all thirteen Decisions slots.
 # ADVISORY (CHECK, exit 0): artifacts absent — final pre-report runs must
 # use --require-artifact so an absent/untouched harness flips the exit.
 # Full definition of done (linter, logo geometry, PII, comments) lives in
@@ -87,6 +89,19 @@ else
     [[ -n "$dirty" ]] && warn "uncommitted changes in tested set (verdict hash vs final commit is yours to check): $dirty"
   fi
   printf 'INFO  newest harness artifact: %s\n' "$art"
+fi
+
+if [[ -f doc/DESIGN.md ]]; then
+  miss=""
+  for h in "## Lifecycle" "## Decisions" "## Don't break"; do
+    grep -qF "$h" doc/DESIGN.md || miss="$miss $h"
+  done
+  for s in Source Runtime Services Storage Auth Email Path Ports/firewall Scheduler Migration Sandboxing Backup Admin-surface; do
+    grep -qF "**$s:**" doc/DESIGN.md || miss="$miss **$s:**"
+  done
+  [[ -n $miss ]] && note "doc/DESIGN.md incomplete vs template (missing:$miss)"
+else
+  note "doc/DESIGN.md absent — maintainer map required before the green claim (references/design.md)"
 fi
 
 if (( fails )); then

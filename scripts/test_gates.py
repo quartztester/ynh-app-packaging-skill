@@ -165,6 +165,12 @@ def _gate_repo(td, name, install):
     (d / "scripts" / "install").chmod(0o755)
     (d / "manifest.toml").write_text("packaging_format = 2\n")
     (d / "tests.toml").write_text('[test]\n')
+    (d / "doc").mkdir()
+    slots = ("Source Runtime Services Storage Auth Email Path Ports/firewall "
+             "Scheduler Migration Sandboxing Backup Admin-surface").split()
+    (d / "doc" / "DESIGN.md").write_text(
+        "## Lifecycle\n## Decisions\n## Don't break\n"
+        + "".join(f"- **{s}:** standard\n" for s in slots))
     return d
 
 
@@ -176,6 +182,14 @@ def completion_gate_polarities(td):
     (disable / "tests.toml").write_text('[default]\nexclude = ["backup_restore"]\n')
     case("clean repo passes", "completion_gate.sh", [str(clean)], 0)
     case("'|| true' fails", "completion_gate.sh", [str(cheat)], 1)
+    nodesign = _gate_repo(td, "gate_nodesign", '#!/bin/bash\nynh_abort_if_errors\n')
+    shutil.rmtree(nodesign / "doc")
+    case("missing doc/DESIGN.md fails", "completion_gate.sh", [str(nodesign)], 1)
+    partdesign = _gate_repo(td, "gate_partdesign", '#!/bin/bash\nynh_abort_if_errors\n')
+    (partdesign / "doc" / "DESIGN.md").write_text(
+        (partdesign / "doc" / "DESIGN.md").read_text()
+        .replace("- **Email:** standard\n", ""))
+    case("slot-incomplete DESIGN.md fails", "completion_gate.sh", [str(partdesign)], 1)
     r = subprocess.run(["bash", str(HERE / "completion_gate.sh"), str(disable)],
                        capture_output=True, text=True)
     if "CHECK" not in r.stdout or r.returncode != 0:
