@@ -133,3 +133,6 @@
 
 ## 3.26.7 (detailed-description directive, user 2026-12-18)
 - repo-hygiene: Detailed-description style bullet (doc/DESCRIPTION.md): is/does/allows focus + real multi-line feature list; related-software pointers (clients/companion apps) encouraged; tech under the hood secondary; strip self-hosted/libre claims incl. upstream copy-pasta "self-hostable"; no leading-space list items (code-block render); headings level 3+ (### Features); description.fr REQUIRES DESCRIPTION_fr.md.
+
+## 3.26.8 (forum announcement 2026-12-20)
+- publish-and-catalog §6: tags must pre-exist — forum.yunohost.org has english, NO apps tag (404), TL1 cannot create tags; post language tag only. GitHub-SSO-vault login flow proven end-to-end (fill + enter_code + CDP cookie export to ~/.forum_cookie for curl uploads/posts; localhost fetch from https page blocked by private-network policy — base64 via CDP exceeds chunk limit; use CDP cookies + curl instead).

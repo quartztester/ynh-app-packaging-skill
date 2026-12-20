@@ -113,7 +113,9 @@ Package: https://github.com/YunoHost-Apps/<app>_ynh
 Upstream: <upstream repo URL>
 ```
 Discourse rejects posts without a language tag — the Tags array must carry `English` (or `French`
-for fr). First paragraph = the Google snippet. Feed the same text to the fediverse post.
+for fr). Tags must already exist: forum.yunohost.org has `english` but NO `apps` tag (verified
+404 2026-12-20) and TL1 users cannot create tags — post with the language tag only. First
+paragraph = the Google snippet; feed the same text to the fediverse post.
 
 ## Rehearse on a fork
 Dry-run the catalog diff against `$GH_ACCOUNT/apps` (fork of `YunoHost/apps`): branch off `upstream/main`, apply the three files, open the PR there, read the rendered body; only then send the same branch to `YunoHost/apps`.
