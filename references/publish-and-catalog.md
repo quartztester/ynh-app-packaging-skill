@@ -25,9 +25,8 @@ GitHub SSO, the DEFAULT login is the session cookie (no API-key page exists):
    cookie server-side (password-equivalent — say so once, don't lecture). TL1 accounts cannot
    delete their own topics — never test writes with a real topic.
 Only when the human won't share a cookie: attach to their own logged-in browser via CDP
-(desktop-only) or draft the markdown for them to paste. Never type the human's GitHub password
-+ 2FA into an agent-controlled browser — that trades a forum-scoped credential for their whole
-GitHub identity.
+(desktop-only) or draft the markdown for them to paste. Never type the human's GitHub password +
+2FA into an agent-controlled browser — that trades a forum-scoped credential for their whole GitHub identity.
 
 ## 1. Public repo — gate: local package_check green. Never ask permission to push.
 Personal-repo About (description): `WORKING BETA <Name> package for YunoHost` while on `quartztester`; strip via `gh repo edit --description` BEFORE the transfer call (§3) — post-transfer PATCH 404s without org admin (hastebin-ansi 2026-12). Org repo and catalog never show the prefix (convention 2026-12).
@@ -49,8 +48,8 @@ gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without membership,
 do not stall: open the catalog PR first and mark the package `(pending org transfer)` — that is the
 accepted shape for a first contribution and how a newcomer gets noticed. Ask for an invite in the
-forum's Contribute Room, then transfer and continue at step 4.
-After transfer the repo has no fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`).
+forum's Contribute Room, then transfer and continue at step 4. After transfer the repo has no
+fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`).
 
 ## 4. Org CI — acceptance is two jobs, one warning each
 In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**.

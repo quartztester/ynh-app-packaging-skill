@@ -159,3 +159,6 @@
   (description) as `WORKING BETA <Name> package for YunoHost`, NOT the README. Strip it with
   `gh repo edit --description` BEFORE transferring — after transfer the maintainer may hold only
   push on the org repo and metadata PATCH answers 404 (hastebin-ansi transfer proved this live).
+
+## 3.28.2
+- Reference line-budget repair (3.28.1 shipped one line over the 130 budget; gates now re-run green).
