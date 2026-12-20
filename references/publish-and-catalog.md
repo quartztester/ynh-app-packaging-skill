@@ -99,8 +99,7 @@ Forum topic in Announcements/Apps (https://forum.yunohost.org/c/announcement/app
 the board whose pinned topic defines the `[App] description` title template. Contribute Room (20)
 is packaging DISCUSSION, not releases; staff move misplaced announcements out of it. The chip users
 see beside tags is the CATEGORY breadcrumb (`discuss-apps` renders `Discuss / Apps`) — "the discuss
-tag" is a wrong-category complaint, not a tag to delete. Announce only
-after the catalog PR is open — the links are the point.
+tag" is a wrong-category complaint, not a tag to delete. Announce after the catalog PR opens.
 
 **Title (user standing formula):** `[<App Name>] <2-5 word description>`. **Tags:** `["Apps", "English"]`.
 Google indexes the title as `<title>` and the first post as meta description — concrete function words there.
