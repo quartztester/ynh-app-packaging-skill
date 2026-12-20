@@ -95,7 +95,11 @@ The CI link must point at a real green run — never ship the PR with a placehol
 Voice in PRs, comments and forum replies: short human sentences in your own words — LLM-prose walls in communication are a ban trigger ("just stop posting AI generated messages and code or you'll just get ban." — alexAubin, apps/pull/3095); disclose AI assistance up front, reviewers check commit history. Roadmap-adjacent features (SSO behavior, core-level functionality) require contacting the packaging room BEFORE building ("you should have discussed with us beforehand." — apps/pull/3410).
 
 ## 6. Announce — forum, then fediverse
-Forum topic in the Contribute Room (https://forum.yunohost.org/c/contribute-room). Announce only
+Forum topic in Announcements/Apps (https://forum.yunohost.org/c/announcement/apps, cat id 23) —
+the board whose pinned topic defines the `[App] description` title template. Contribute Room (20)
+is packaging DISCUSSION, not releases; staff move misplaced announcements out of it. The chip users
+see beside tags is the CATEGORY breadcrumb (`discuss-apps` renders `Discuss / Apps`) — "the discuss
+tag" is a wrong-category complaint, not a tag to delete. Announce only
 after the catalog PR is open — the links are the point.
 
 **Title (user standing formula):** `[<App Name>] <2-5 word description>`. **Tags:** `["Apps", "English"]`.
@@ -116,6 +120,11 @@ Discourse rejects posts without a language tag — the Tags array must carry `En
 for fr). Tags must already exist: forum.yunohost.org has `english` but NO `apps` tag (verified
 404 2026-12-20) and TL1 users cannot create tags — post with the language tag only. First
 paragraph = the Google snippet; feed the same text to the fediverse post.
+Wrong-category fix, owner side: `PUT /t/<id>.json {"category":"23"}` answers 200 but SILENTLY
+no-ops at TL1 — re-check category_id, then escalate via browser UI: post kebab → "privately flag
+this topic for attention" → radio `notify_moderators` → textarea → `.d-modal .btn-primary` (modal
+closing = submitted). API /post_flags.json and /flags/create are 404 on 2026.11 builds. Reuse the
+curl session in the browser with CDP `Network.setCookie` per saved cookie pair before UI work.
 
 ## Rehearse on a fork
 Dry-run the catalog diff against `$GH_ACCOUNT/apps` (fork of `YunoHost/apps`): branch off `upstream/main`, apply the three files, open the PR there, read the rendered body; only then send the same branch to `YunoHost/apps`.

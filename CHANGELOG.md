@@ -136,3 +136,7 @@
 
 ## 3.26.8 (forum announcement 2026-12-20)
 - publish-and-catalog §6: tags must pre-exist — forum.yunohost.org has english, NO apps tag (404), TL1 cannot create tags; post language tag only. GitHub-SSO-vault login flow proven end-to-end (fill + enter_code + CDP cookie export to ~/.forum_cookie for curl uploads/posts; localhost fetch from https page blocked by private-network policy — base64 via CDP exceeds chunk limit; use CDP cookies + curl instead).
+
+## 3.26.9 (announcement misplacement 2026-12-20)
+- §6 venue corrected: new-app announcements belong in Announcements/Apps (cat 23), not Contribute Room; staff moved our topic to discuss-apps as the wrong-board consequence.
+- Category chip vs tag confusion documented; owner PUT category = silent no-op at TL1; moderator-flag UI flow (notify_moderators) is the escalation path; /post_flags.json + /flags/create 404 on 2026.11.
