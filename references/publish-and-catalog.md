@@ -44,7 +44,7 @@ approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never 
 gh api orgs/YunoHost-Apps/memberships/$GH_ACCOUNT        # 404 = not a member yet
 gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 ```
-Immediately after the transfer, delete `doc/DESIGN.md` on every branch of the org repo (main and testing) and push — the org repo carries only what reviewers and downstream maintainers need; DESIGN.md is the agent's private authoring map. Verify per-branch with `git ls-tree origin/<branch> doc/`, and re-check any open PR still has a diff after the branch sync.
+`doc/DESIGN.md` is KEPT in the org repo — do NOT delete it at or after transfer (maintainer standing preference, 2026-12): it is the onboarding map for reviewers and downstream maintainers, and its rule-8 PII audit plus citation checks already make it fit to publish. It must survive every branch sync; re-verify citations against the tree whenever the package changes.
 Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without
 membership, do not stall: open the catalog PR first and mark the package `(pending org
 transfer)` — that is the accepted shape for a first contribution and how a newcomer gets
@@ -74,7 +74,7 @@ false-pass traps: references/repo-hygiene.md §Catalog submission.
 - Catalog-repo Actions checks can fail on GitHub-side infra (runner hitting HTTP 503 cloning the repo, git exit 128 in the annotations) — read `gh api repos/YunoHost/apps/commits/<sha>/check-runs` + `/check-runs/<id>/annotations` before blaming the diff. Contributors cannot rerun org-side runs (admin-only): push an empty commit to the PR branch to re-fire the checks.
 
 **PR title:** `add <app name>`
-After the catalog PR is OPEN, delete the package repo's own `logos/` dir from every branch and push — the canonical logo now lives in the catalog's `logos/<id>.png` and the generated README already points there. Same branch-sync ritual as the DESIGN.md deletion (merge, never force over yunohost-bot's Auto-update READMEs commits; re-check open PRs still have a diff).
+After the catalog PR is OPEN, delete the package repo's own `logos/` dir from every branch and push — the canonical logo now lives in the catalog's `logos/<id>.png` and the generated README already points there. Branch-sync ritual: merge, never force over yunohost-bot's Auto-update READMEs commits; re-check open PRs still have a diff. (`doc/DESIGN.md` is NOT part of this cleanup — it ships permanently, §3.)
 
 **PR body — exactly this, nothing else:**
 ```

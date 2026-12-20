@@ -140,3 +140,6 @@
 ## 3.26.9 (announcement misplacement 2026-12-20)
 - §6 venue corrected: new-app announcements belong in Announcements/Apps (cat 23), not Contribute Room; staff moved our topic to discuss-apps as the wrong-board consequence.
 - Category chip vs tag confusion documented; owner PUT category = silent no-op at TL1; moderator-flag UI flow (notify_moderators) is the escalation path; /post_flags.json + /flags/create 404 on 2026.11.
+
+## 3.27.0 (maintainer policy flip 2026-12-20)
+- doc/DESIGN.md is now KEPT in the org repo: rule 10 + publish-and-catalog §3 inverted from 'private pre-transfer map, delete at transfer' to 'ships permanently' (maintainer standing preference). PII rule 8 and citation freshness still apply to it like any shipped file; §5 logos-deletion untouched, back-reference rewritten.
