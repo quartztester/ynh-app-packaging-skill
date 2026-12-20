@@ -59,6 +59,8 @@ Run the app once outside YunoHost on a scratch port with throwaway creds and exe
 
 ## Verdicts — what counts as green
 package_check.sh exits 0 even when EVERY test fails (all installs dead, '--- FAIL ---' everywhere, scribe 2026-12) — the shell exit code is never a verdict; grep the final summary/per-test table for FAIL. Green is the COMPLETED run's final per-test summary. A run killed by timeout (rc=124) or still running has no verdict, and counting FAIL markers in a truncated log is a false green. Equally, a mid-log SUCCESS banner is not the verdict — per-test banners appear throughout a healthy run.
+- Exit notifications from KILLED earlier runs arrive late: a stale FAIL table can land after a newer suite started. Before acting on a completion notification, confirm it belongs to the live runner — check the pid (`ps -p <pid>`) and the run's timestamps against the fixes you have since committed.
+- `--- FAIL ---`/`--- SUCCESS ---` markers print at the END of a test section, immediately before the next `[Test N/7]` header: grepping markers and headers interleaved maps every verdict to the wrong test (off-by-one). Attribute a verdict by extracting its section range (`sed -n '/Test N\/7/,/Test N\+1\/7/p' full_log_0.log`) or read the final Tests summary table.
 
 ## Reviewer bar and comment budget
 - example_ynh is the architecture: same files, same names, same v2 idioms. A reviewer who did not write it must follow a script top to bottom in one read. Every major step gets its `ynh_script_progression "..."` line (the progress bar; `--weight=` on slow steps) — steps added without one read as un-finished template work.
