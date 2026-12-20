@@ -162,3 +162,9 @@
 
 ## 3.28.2
 - Reference line-budget repair (3.28.1 shipped one line over the 130 budget; gates now re-run green).
+
+## 3.29.0
+- WORKING BETA convention REMOVED entirely (user ruling 2026-12: complication, no value — the
+  human verification gate and CI are the signal). Repos get the plain `<Name> package for YunoHost`
+  description from the start; kept the hard-won fact that post-transfer metadata PATCH 404s unless
+  the org grants admin, so descriptions must be final before transferring.

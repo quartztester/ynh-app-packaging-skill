@@ -29,7 +29,8 @@ Only when the human won't share a cookie: attach to their own logged-in browser 
 2FA into an agent-controlled browser — that trades a forum-scoped credential for their whole GitHub identity.
 
 ## 1. Public repo — gate: local package_check green. Never ask permission to push.
-Personal-repo About (description): `WORKING BETA <Name> package for YunoHost` while on `quartztester`; strip via `gh repo edit --description` BEFORE the transfer call (§3) — post-transfer PATCH 404s without org admin (hastebin-ansi 2026-12). Org repo and catalog never show the prefix (convention 2026-12).
+No beta banners or prefixes anywhere (user ruling 2026-12): repo description is plain
+`<Name> package for YunoHost` from the start.
 Push the working draft to `$GH_ACCOUNT/<upstream-name>_ynh` as a **public** repo as soon as it
 passes local package_check — standing approved, do not ask. Tag `v<version>-ynh<N>` + matching
 GitHub release (a tag without one is half-published), sources as release assets.
@@ -41,9 +42,10 @@ approve. Judge by `PHILOSOPHY.md` and `STRATEGY.md` in this skill's repo, never 
 ## 3. Transfer — gate: explicit user approval + YunoHost-Apps membership
 ```bash
 gh api orgs/YunoHost-Apps/memberships/$GH_ACCOUNT        # 404 = not a member yet
-gh repo edit $GH_ACCOUNT/<app>_ynh --description "<Name> package for YunoHost"   # strip WORKING BETA prefix FIRST — post-transfer PATCH 404s without org admin
 gh api repos/$GH_ACCOUNT/<app>_ynh/transfer -f new_owner=YunoHost-Apps
 ```
+Post-transfer expect only `push` on the org repo unless the org grants admin: metadata PATCH
+(description, topics) then answers 404 — set the description right BEFORE transferring.
 `doc/DESIGN.md` is KEPT in the org repo — do NOT delete it at or after transfer (maintainer standing preference, 2026-12): it is the onboarding map for reviewers and downstream maintainers, and its rule-8 PII audit plus citation checks already make it fit to publish. It must survive every branch sync; re-verify citations against the tree whenever the package changes.
 Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. Without membership,
 do not stall: open the catalog PR first and mark the package `(pending org transfer)` — that is the
