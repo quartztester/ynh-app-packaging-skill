@@ -126,3 +126,7 @@
 
 ## 3.26.5 (anonymousoverflow catalog PR 2026-12-18)
 - publish-and-catalog §5 + rule 10: after the catalog PR is OPEN, delete the package repo's logos/ dir from every branch (catalog logos/<id>.png is canonical; generated README points there). Merge, never force over yunohost-bot Auto-update READMEs commits.
+
+## 3.26.6 (forum-post directive, user 2026-12-18)
+- publish-and-catalog §6: forum title formula `[<App Name>] <2-5 word description>`; Tags `["Apps", "English"]`; body first paragraph follows the short-description style rules.
+- repo-hygiene: Short-description style bullet (tile/forum/blurb): what the app is/does/allows; no free/libre/self-hosted noise, no "Web app to..." prefixes, no single-word+software/server/system shells, no tech-stack mentions, no fuzzy adjectives (lightweight/simple/best/easy).

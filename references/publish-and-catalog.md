@@ -105,15 +105,13 @@ Voice in PRs, comments and forum replies: short human sentences in your own word
 Forum topic in the Contribute Room (https://forum.yunohost.org/c/contribute-room). Announce only
 after the catalog PR is open — the links are the point.
 
-Google indexes the Discourse title as `<title>` and the first post as meta description — keyword
-tagline titles in the Contribute Room pull 5–12k views; bare-name titles ~250.
-
-**Title:** `[NEW APP] <App Name> – <keyword phrase naming the app category> for YunoHost` — ≤60
-chars or Google truncates it; category words are what humans search.
+**Title (user standing formula):** `[<App Name>] <2-5 word description>`. **Tags:** `["Apps", "English"]`.
+Google indexes the title as `<title>` and the first post as meta description — concrete function words there.
 
 **Body — exactly this, no preamble:**
 ```
-<Short description of the app. Do not mention YunoHost — the reader is already on the forum.>
+<Short description of the app. Do not mention YunoHost — the reader is already on the forum.
+Write it by the short-description rules: repo-hygiene.md §Short-description style.>
 
 <one screenshot, uploaded through /uploads.json so it is forum-hosted, not a hotlink>
 
@@ -121,9 +119,8 @@ Catalog: https://apps.yunohost.org/app/<app>
 Package: https://github.com/YunoHost-Apps/<app>_ynh
 Upstream: <upstream repo URL>
 ```
-The category requires a language tag (`en`, `fr`, …) — `"tags": ["en"]` or the API rejects the
-post. First paragraph = the Google snippet, so load it with the category words there. Feed the
-same text to the fediverse post on their Lemmy/Mastodon account.
+Discourse rejects posts without a language tag — the Tags array must carry `English` (or `French`
+for fr). First paragraph = the Google snippet. Feed the same text to the fediverse post.
 
 ## Rehearse on a fork
 Dry-run the catalog diff against `$GH_ACCOUNT/apps` (fork of `YunoHost/apps`): branch off `upstream/main`, apply the three files, open the PR there, read the rendered body; only then send the same branch to `YunoHost/apps`.
