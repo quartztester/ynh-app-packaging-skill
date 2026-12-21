@@ -234,3 +234,8 @@
 ## 3.32.3
 - Catalog PR template CI line simplified to `CI: <link>` (owner ruling 2026-12-21) — the bare link
   says it; no "CI in progress" prose. Re-applied to PR#3777.
+
+## 3.32.4
+- Catalog entry format: NEVER include `added_date` — the catalog bot stamps it at merge (exemplar
+  PR#3689 diff carries none; owner ruling 2026-12-21). publish-and-catalog.md had contradicted
+  repo-hygiene.md's correct OMIT rule; fixed. PR#3777 entry updated accordingly.
