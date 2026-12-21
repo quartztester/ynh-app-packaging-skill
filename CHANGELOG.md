@@ -223,3 +223,10 @@
   primary role and carry the rest as subtags (nextcloud). Frontend/domain wording demoted to one
   worked example. PR YunoHost/apps#3777 updated with the rules' outcome (non-free-network
   antifeature commit + body citing funkwhale/navidrome).
+
+## 3.32.2
+- Catalog PR template: dropped the "I will maintain this repo to the best of my ability." line
+  (owner ruling 2026-12-21 — no unverifiable promise; maintenance is proven by commits), added an
+  optional Antifeatures justification line. PR#3777 re-applied: body without the promise, category
+  moved multimedia -> reading (role = third-party content reader, anchors kiwix/ladder; music
+  subtag dropped — not a valid reading subtag).

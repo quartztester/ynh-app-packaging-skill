@@ -81,14 +81,14 @@ After the catalog PR is OPEN, delete the package repo's own `logos/` dir from ev
 ```
 Package: https://github.com/YunoHost-Apps/<app>_ynh
 Upstream: <upstream repo URL>
-Category: `<category>` (matching <two or three similar catalog apps>)
+Category: `<category>` (matching <two or three ROLE-matching catalog apps>)
+Antifeatures: `<ids>` (<one-line honest justification>) # only when the entry declares any
 
 CI: CI in progress — <link to the app repo PR carrying the fresh `!testme` trigger>
 
 Review by me and installed on my machine for testing. LLM assistance was used.
-
-I will maintain this repo to the best of my ability.
 ```
+Never add a maintenance-promise line ("I will maintain this repo to the best of my ability.") — owner ruling 2026-12-21: no promise the future can't guarantee; sustained maintenance is proven by commits, not prose.
 The app logo ships in the same PR as `logos/<app>.png`. Real example of the accepted shape:
 [YunoHost/apps#3689](https://github.com/YunoHost/apps/pull/3689) — match it, add no other text.
 While the transfer is pending the Package line reads `Package (pending org transfer): https://github.com/$GH_ACCOUNT/<app>_ynh`. The CI link is the app-repo PR whose `!testme` run was just triggered — real link, never a placeholder; later failures land there and get reported in the catalog PR thread.
