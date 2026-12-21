@@ -250,3 +250,12 @@
 - 3.32.5 reverted same day by owner: original line "Review by me and installed on my machine for
   testing. LLM assistance was used." restored in the template and PR#3777 — owner prefers it; it
   also states the human-verify fact reviewers care about, not just AI use.
+
+## 3.32.7
+- Doc renderer traps (opengym webadmin screenshot 2026-12-21): (1) every newline in doc/*.md is a
+  hard break in the renderer — paragraphs must be ONE physical line, editorial 80-col wrapping
+  renders as a ragged mid-sentence column; (2) hydration rule — docs must use `__SETTING__`
+  placeholders for instance-specific values (port/domain/path), never `<port>`, defaults, or
+  "run yunohost app setting" instructions, proven with a _hydrate_app_template sweep before
+  shipping. Applied to opengym_ynh branch docs-one-line-paragraphs (5 doc files) and
+  flaresolverr_ynh admin-show-port.
