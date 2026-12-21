@@ -284,3 +284,6 @@
   before test 1 with a base-image error, not a package failure). Base-image trap corrected:
   when the registry lacks a distro-branch appci image, `--rebuild` builds it once; bases for
   different distro-branch pairs coexist on one box. broadcast-box_ynh packaging run 2026-12.
+## 3.32.11
+- `--rebuild` publishes the base image then EXITS without running the matrix; relaunch
+  the same command without `--rebuild` immediately after. broadcast-box_ynh 2026-12.
