@@ -84,7 +84,7 @@ Upstream: <upstream repo URL>
 Category: `<category>` (matching <two or three ROLE-matching catalog apps>)
 Antifeatures: `<ids>` (<one-line honest justification>) # only when the entry declares any
 
-CI: CI in progress — <link to the app repo PR carrying the fresh `!testme` trigger>
+CI: <link to the app repo PR carrying the fresh `!testme` trigger>
 
 Review by me and installed on my machine for testing. LLM assistance was used.
 ```

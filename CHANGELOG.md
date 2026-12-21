@@ -230,3 +230,7 @@
   optional Antifeatures justification line. PR#3777 re-applied: body without the promise, category
   moved multimedia -> reading (role = third-party content reader, anchors kiwix/ladder; music
   subtag dropped — not a valid reading subtag).
+
+## 3.32.3
+- Catalog PR template CI line simplified to `CI: <link>` (owner ruling 2026-12-21) — the bare link
+  says it; no "CI in progress" prose. Re-applied to PR#3777.
