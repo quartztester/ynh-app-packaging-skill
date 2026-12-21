@@ -8,7 +8,8 @@
 #      manifest.toml / tests.toml / scripts/** / conf/** file, and the
 #      worktree free of their modifications.
 #   3. doc/DESIGN.md present and template-complete (references/design.md):
-#      all three H2 sections and all thirteen Decisions slots.
+#      all three H2 sections, all thirteen Decisions slots, and every
+#      ../file#Lx-Ly citation resolves to an existing file within its EOF.
 # ADVISORY (CHECK, exit 0): artifacts absent — final pre-report runs must
 # use --require-artifact so an absent/untouched harness flips the exit.
 # Full definition of done (linter, logo geometry, PII, comments) lives in
@@ -100,6 +101,24 @@ if [[ -f doc/DESIGN.md ]]; then
     grep -qF "**$s:**" doc/DESIGN.md || miss="$miss **$s:**"
   done
   [[ -n $miss ]] && note "doc/DESIGN.md incomplete vs template (missing:$miss)"
+  badcites=$(python3 - <<'PY'
+import re, os
+bad = []
+text = open("doc/DESIGN.md").read()
+for label, path, a, b in re.findall(
+        r"\[([^\]]+)\]\((\.\./[^)#]+)#L(\d+)(?:-L(\d+))?\)", text):
+    p = os.path.normpath(os.path.join("doc", path))
+    if not os.path.exists(p):
+        bad.append("%s -> %s: file missing" % (label, path))
+        continue
+    n = sum(1 for _ in open(p, "rb"))
+    hi = int(b or a)
+    if hi > n:
+        bad.append("%s -> %s#L%d: past EOF (%d lines)" % (label, path, hi, n))
+print("; ".join(bad))
+PY
+)
+  [[ -n $badcites ]] && note "doc/DESIGN.md broken citation(s) — grep-verify ranges: $badcites"
 else
   note "doc/DESIGN.md absent — maintainer map required before the green claim (references/design.md)"
 fi

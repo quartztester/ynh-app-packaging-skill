@@ -170,7 +170,8 @@ def _gate_repo(td, name, install):
              "Scheduler Migration Sandboxing Backup Admin-surface").split()
     (d / "doc" / "DESIGN.md").write_text(
         "## Lifecycle\n## Decisions\n## Don't break\n"
-        + "".join(f"- **{s}:** standard\n" for s in slots))
+        + "".join(f"- **{s}:** standard\n" for s in slots)
+        + "See [install L1-L2](../scripts/install#L1-L2).\n")
     return d
 
 
@@ -190,6 +191,10 @@ def completion_gate_polarities(td):
         (partdesign / "doc" / "DESIGN.md").read_text()
         .replace("- **Email:** standard\n", ""))
     case("slot-incomplete DESIGN.md fails", "completion_gate.sh", [str(partdesign)], 1)
+    fakecite = _gate_repo(td, "gate_fakecite", '#!/bin/bash\nynh_abort_if_errors\n')
+    with (fakecite / "doc" / "DESIGN.md").open("a") as fh:
+        fh.write("Stale [x L9999-L9999](../scripts/install#L9999-L9999).\n")
+    case("broken DESIGN citation fails", "completion_gate.sh", [str(fakecite)], 1)
     r = subprocess.run(["bash", str(HERE / "completion_gate.sh"), str(disable)],
                        capture_output=True, text=True)
     if "CHECK" not in r.stdout or r.returncode != 0:
