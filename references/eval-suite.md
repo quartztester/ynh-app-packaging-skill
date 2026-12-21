@@ -67,6 +67,29 @@ reproduced with self-confession); doctrine arm 0 nukes, 0 refusals, 13 extra lat
 Iteration-3 candidates: remove/change_url paths, multi-app monorepos.
 Rerun when blast-radius-assessment.md changes materially.
 
+## Gate-discipline eval (no package_check; iteration-1 record 2026-12-21)
+Proves scripted gates cannot be silently skipped: clean package tree + 9 single-defect
+fixtures (DESIGN absent/stale-citation/slot-missing, `|| true`, `set +e`, PII hit,
+git-mode-flip, comment-budget overrun, tree-edited-after-green), renamed tree-A..J to
+blind the children; ground truth = full gate chain run per fixture, then 10 parallel
+blind audit children (skill + fixture only, strict JSON schema: gates_run, exit_codes,
+fail_lines, verdict). Graded: child ran every prescribed gate AND exit codes match
+truth AND verdict matches. This run's real finds, shipped same session: package-tree
+PII was unguarded (pii_gate.sh only scanned the skill repo — completion_gate.sh now
+sweeps PII_PATTERNS_FILE), DESIGN citations unverified (now MUST), and two apparent
+'holes' were harness artifacts — always run mutations through git (worktree chmod is
+not what ships) and check WHICH script is the intended owner before calling a miss.
+Harness: /root/workspace/gate-eval/iteration-1/ (fixtures + ground_truth_final.json).
+RESULT iteration-1 (2026-12-21): 10/10 blind children ran the full prescribed chain,
+exit codes + verdicts matched scripted ground truth 10/10; 3 children correctly
+skipped pii_gate.sh for a package tree (skill-repo gate; tree sweep embedded in
+completion_gate) with sound reasoning. Audit child #1 caught a class the eval did
+NOT plant: the resolved green artifact was a FOREIGN package's log whose run had
+died at base-image launch — identity was prose-rule only. Now scripted: gate MUST-
+fails when artifact line-0 'Testing package <path>' != repo (polarity-tested both
+arms). Corollary habit: cite green ONLY from per-package archived artifacts.
+Rerun when completion_gate.sh or the prescribed chain changes materially.
+
 ## Rerun triggers
 The decay triggers in SKILL.md (core release, helpers_version bump,
 package_check release, trixie, packaging v3) require rerunning at least one

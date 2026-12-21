@@ -9,10 +9,12 @@ Usage: python3 scripts/test_gates.py [example_ynh-dir]
 Without example_ynh: comment_cleanup delta/absolute/vendored polarities.
 With it: also verify_conformance MUST/STYLE polarities on live copies.
 Exit 0 = all gates discriminate correctly."""
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 from pathlib import Path
 
@@ -195,6 +197,18 @@ def completion_gate_polarities(td):
     with (fakecite / "doc" / "DESIGN.md").open("a") as fh:
         fh.write("Stale [x L9999-L9999](../scripts/install#L9999-L9999).\n")
     case("broken DESIGN citation fails", "completion_gate.sh", [str(fakecite)], 1)
+    ident_ok = _gate_repo(td, "gate_ident_ok", '#!/bin/bash\nynh_abort_if_errors\n')
+    pc = td / "gate_ident_pc"
+    pc.mkdir()
+    art = pc / "full_log_0.log"
+    art.write_text(f"Testing package {ident_ok}\ninstall.basic: OK\n")
+    os.utime(art, (time.time() + 1000, time.time() + 1000))
+    case("own-package artifact passes", "completion_gate.sh",
+         [str(ident_ok), "--package-check-dir", str(pc)], 0)
+    art.write_text("Testing package /somewhere/else_ynh\ninstall.basic: OK\n")
+    os.utime(art, (time.time() + 1000, time.time() + 1000))
+    case("foreign artifact fails", "completion_gate.sh",
+         [str(ident_ok), "--package-check-dir", str(pc)], 1)
     r = subprocess.run(["bash", str(HERE / "completion_gate.sh"), str(disable)],
                        capture_output=True, text=True)
     if "CHECK" not in r.stdout or r.returncode != 0:

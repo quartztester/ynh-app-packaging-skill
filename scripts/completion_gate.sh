@@ -91,6 +91,16 @@ if [[ -z $art ]]; then
     warn "no package_check artifact found — green claims are unscripted"
   fi
 else
+  # artifact IDENTITY: shared package_check dirs get overwritten by any
+  # package; certifying green against a foreign log is the trap workflow.md
+  # warns about — prove line-0 names THIS repo before trusting mtime math.
+  ident=$(sed -n '1p' "$art" | sed -n 's/^Testing package //p')
+  if [[ -n $ident ]]; then
+    [[ $ident != "$repo" && $ident != "$repo/" ]] && \
+      note "green artifact is FOREIGN: $art line-0 'Testing package $ident' != repo $repo — rerun package_check FOR this tree"
+  else
+    warn "artifact $art has no 'Testing package' line-0 — identity unverifiable"
+  fi
   art_mtime=$(stat -c %Y "$art")
   while IFS= read -r f; do
     [[ -f $f ]] || continue
