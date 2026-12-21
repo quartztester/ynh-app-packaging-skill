@@ -181,3 +181,6 @@
 
 ## 3.30.1
 - Rule 10 logo clause: SVG is scratch only — commit the rendered PNG alone (user ruling 2026-12-20).
+
+## 3.30.2
+- anti-cheat.md: title/return-code curls don't prove subdir frontend rewrites (sub_filter base-href, asset paths) — raw index.html passes while assets 404; require rendered screenshot or body-grep on the rewritten marker (found by blind anti-cheat audit on rss-proxy_ynh).

@@ -81,6 +81,10 @@ correct by other means and the proof is written down.
 - Curl assertions must match the upstream route's method: GET on a POST-only
   endpoint (Symfony json_login check_path) answers 405, not 401 — pick an
   upstream public GET route and cite the source file in a comment.
+- Title/return-code curls do NOT prove frontend rewrites (nginx sub_filter
+  base-href, asset-path rewrites) under install subdir: the raw index.html
+  passes title checks even with assets 404-ing. Prove those with a rendered
+  UI screenshot or a body-grep assertion on the rewritten marker.
 
 ## Day-one green is not the ceiling
 CI covers URL-alive + lifecycle. Portal login, a real write path, and the
