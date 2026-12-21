@@ -191,3 +191,11 @@
   back to back — no CI wait; only the catalog merge is left to org maintainers. The transfer
   approval is the single owner approval; the batch never runs for a third party. (Rebased over the
   3.30.0-3.30.2 collisions from a parallel session.)
+
+## 3.31.1
+- Catalog-gated results are not failures (quartz ruling 2026-12): `not in catalog` card lines and
+  level-table holes (L1/L5/L7, "Global level 0") are expected until the §5 PR merges — the green
+  bar is per-test `main_result=success` in results_N.json (verify its `app` field: stale files from
+  a previous package impersonate yours). Missing local trixie appci image = suite never ran, not a
+  package failure; org CI trixie matrix covers it; never report an unexecuted suite as green.
+  Also ships parallel-session lessons: bound-setting panel-domain trap + version-collision rule.

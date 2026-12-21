@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.31.0
+  version: 3.31.1
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -56,7 +56,9 @@ Green local matrix is the halfway point. Public repo → human verify → transf
 → then ONE batch, no waiting between them: `!testme` in the org repo + catalog PR to
 `YunoHost/apps` (linking the `!testme` PR, CI marked in-flight) + forum announcement. The only
 remaining wait is a catalog maintainer merging the entry (user ruling 2026-12; replaces the old
-wait-for-green chain — references/publish-and-catalog.md §4-6).
+wait-for-green chain — references/publish-and-catalog.md §4-6). Catalog-gated level holes and
+`not in catalog` warnings before that merge are EXPECTED and count as green — judge only by the
+results JSON's per-test `main_result` (publish-and-catalog.md §4).
 No beta banner anywhere, personal or org (user ruling 2026-12: the WORKING BETA About-prefix
 convention was tried and removed — pure complication; verification is the step-2 human gate and
 CI, not a label). Repo description is just `<Name> package for YunoHost`.
@@ -135,6 +137,7 @@ Mechanics for each: references/workflow.md §Manual checks. CI already covers in
 
 ## Maintaining this skill
 - Commit every edit: `scripts/verify_skill_integrity.py .` must pass (references resolve both ways, per-file line budget), `scripts/pii_gate.sh` before pushing, then bump `metadata.version`, append the `## <version>` entry at the BOTTOM of `CHANGELOG.md`, tag `v<x.y.z>`, `gh release create <tag>`.
+- Pick the version bump only AFTER `git fetch && git tag -l 'v*'` + reading origin's CHANGELOG tail: parallel sessions ship lesson releases while you edit, and a tag number you already committed locally may exist upstream with different content. On collision: commit your edits, `git reset --hard origin/main`, re-apply them over the fresh base (skill_manage patches replay cleanly when upstream touched disjoint sections), renumber to the next free semver, re-run gates, tag that. Never reuse or re-point an existing tag.
 - Diverged skill dir (ahead N / behind M) where neither side rewrote history (`git merge-base --is-ancestor` holds on both sides): plain `git rebase origin/main` after committing local edits — it lands clean when local and upstream commits touch disjoint files, and that is the common case for concurrent-session lesson commits.
 - Re-syncing a diverged local skill dir after upstream rewrote its history: a merge produces add/add conflicts everywhere — do not merge. Commit local edits first, prove per-lesson uniqueness by grepping upstream's clone for each local lesson's distinctive phrase (history being 'not an ancestor' does NOT mean the content is missing — rewritten history often carries reworded equivalents), then `git branch legacy-local HEAD` as the safety net, `git reset --hard origin/main`, and transplant only the lessons with zero upstream hits into their canonical files before the normal gates.
 - Backfilling older tags/releases: GitHub's Latest badge follows creation time, not semver — after cutting a late older release, re-assert it: `gh release edit <newest> --latest`.
