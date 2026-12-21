@@ -86,7 +86,7 @@ Antifeatures: `<ids>` (<one-line honest justification>) # only when the entry de
 
 CI: <link to the app repo PR carrying the fresh `!testme` trigger>
 
-LLM Disclosure - Used.
+Review by me and installed on my machine for testing. LLM assistance was used.
 ```
 Never add a maintenance-promise line ("I will maintain this repo to the best of my ability.") — owner ruling 2026-12-21: no promise the future can't guarantee; sustained maintenance is proven by commits, not prose.
 The app logo ships in the same PR as `logos/<app>.png`. Real example of the accepted shape:

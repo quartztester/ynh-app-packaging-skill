@@ -245,3 +245,8 @@
   "Review by me and installed on my machine for testing. LLM assistance was used." with the exact
   line "LLM Disclosure - Used." (human-verify gate lives at publish-and-catalog §2, not in the PR
   prose). Re-applied to PR#3777.
+
+## 3.32.6
+- 3.32.5 reverted same day by owner: original line "Review by me and installed on my machine for
+  testing. LLM assistance was used." restored in the template and PR#3777 — owner prefers it; it
+  also states the human-verify fact reviewers care about, not just AI use.
