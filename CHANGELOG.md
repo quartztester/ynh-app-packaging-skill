@@ -278,3 +278,9 @@
 - Carried in: orphaned references/traps-start-gate-and-backup.md (start-gate journald
   gate, --full_replace config collision, backup artifact exclusion, package_check CLI)
   now wired into the repair map; PR retarget REST-fallback bullet from the prior session.
+## 3.32.10
+- Local package_check must run BOTH distros (bookworm/stable + trixie/unstable — the
+  installer hard-refuses YunoHost stable on trixie, so a trixie run pinned to stable dies
+  before test 1 with a base-image error, not a package failure). Base-image trap corrected:
+  when the registry lacks a distro-branch appci image, `--rebuild` builds it once; bases for
+  different distro-branch pairs coexist on one box. broadcast-box_ynh packaging run 2026-12.
