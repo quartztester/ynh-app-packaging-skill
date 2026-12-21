@@ -1,9 +1,10 @@
 # Publish, transfer, catalog, announce — the production path
 
-Green CI is the halfway point. A package becomes a catalog app only after a public repo, a human
-who installed it, an org transfer, two green org-CI jobs, a merged entry in `YunoHost/apps`, then
-an announcement. Each stage has one gate — never move forward because the previous looked fine:
-`local green` → `public repo (no ask)` → `human verify (ASK — user tests on their own machine)` → `transfer (ASK)` → `org CI` → `catalog PR (ASK)` → `announce`
+Green local matrix is the halfway point. Path: public repo → owner installs and tests on their own
+box → org transfer → ONE post-transfer batch (`!testme` + catalog PR + forum post, fired together,
+NO CI wait — user ruling 2026-12 REPLACES the old wait-for-green chain) → merged `YunoHost/apps`
+entry. One gate per stage, never skip because the previous looked fine:
+`local green` → `public repo (no ask)` → `human verify (ASK — user tests on their own machine)` → `transfer (ASK — this approval also covers the whole batch below)` → [`!testme` + catalog PR + forum post, back to back, no CI wait] → `catalog merge (org maintainer's job, not ours)`
 
 ## Credentials — ask once, before the stage that needs them
 | what | needed for | how to get it |
@@ -51,14 +52,14 @@ accepted shape for a first contribution and how a newcomer gets noticed. Ask for
 forum's Contribute Room, then transfer and continue at step 4. After transfer the repo has no
 fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`).
 
-## 4. Org CI — acceptance is two jobs, one warning each
-In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**.
+## 4. Org CI — fire it, then IMMEDIATELY do §5 and §6 in the same batch (no verdict wait)
+In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**. Do NOT wait for them: proceed to the catalog PR and forum post right away; if a matrix later goes red, fix + re-push + re-comment BEFORE touching the catalog entry further and report it in the catalog PR thread.
 
 Both jobs are passes when each ends with the completed per-test summary all-OK and **exactly the catalog trio** in the linter output — the structural `not in YunoHost's application catalog` critical/error/warning, unfixable until §5 lands. The run BADGE will still read `failure` with `Global level: 0 (Broken)`: yunorunner's rule is `done = level > 4` and the catalog trio blanks level 1 (see workflow.md §Verdicts) — judge the per-test table, never the badge, and never 'fix' the package against that finding. Any *other* ✘/⚠ line is a defect: read the per-test log, fix in the repo, re-push, re-comment. A run still in progress or a timeout is not a verdict; trixie-runner queue jams of hours are common infra, not your package.
 
-## 5. Catalog PR — gate: explicit user approval + catalog_linter exit 0
-PR to [YunoHost/apps](https://github.com/YunoHost/apps). NEVER open it before the user confirmed
-they tested the app on their own machine and explicitly approved the PR. Three files normally:
+## 5. Catalog PR — same batch as `!testme`; NEVER wait for the verdict, NEVER ask twice
+PR to [YunoHost/apps](https://github.com/YunoHost/apps), only after the user confirmed they tested
+the app on their own machine — the transfer approval IS this approval (for other users of this skill the batch runs only for the package's own owner, never a stranger). Three files normally:
 - `apps.toml` — inserted at its **alphabetic** slot: `branch`, `category`, `state = "working"`, `url` = the `YunoHost-Apps` URL.
 - `logos/<id>.png` — the app's logo, 512px square PNG with transparency.
 - `wishlist.toml` — delete the app's block if it exists; `graveyard.toml` — delete the entry
@@ -82,7 +83,7 @@ Package: https://github.com/YunoHost-Apps/<app>_ynh
 Upstream: <upstream repo URL>
 Category: `<category>` (matching <two or three similar catalog apps>)
 
-CI: App has passed CI and follows example_ynh — <link to the app repo PR whose `!testme` run was green>
+CI: CI in progress — <link to the app repo PR carrying the fresh `!testme` trigger>
 
 Review by me and installed on my machine for testing. LLM assistance was used.
 
@@ -90,8 +91,7 @@ I will maintain this repo to the best of my ability.
 ```
 The app logo ships in the same PR as `logos/<app>.png`. Real example of the accepted shape:
 [YunoHost/apps#3689](https://github.com/YunoHost/apps/pull/3689) — match it, add no other text.
-While the transfer is pending the Package line reads `Package (pending org transfer): https://github.com/$GH_ACCOUNT/<app>_ynh`.
-The CI link must point at a real green run — never ship the PR with a placeholder in it.
+While the transfer is pending the Package line reads `Package (pending org transfer): https://github.com/$GH_ACCOUNT/<app>_ynh`. The CI link is the app-repo PR whose `!testme` run was just triggered — real link, never a placeholder; later failures land there and get reported in the catalog PR thread.
 Voice in PRs, comments and forum replies: short human sentences in your own words — LLM-prose walls in communication are a ban trigger ("just stop posting AI generated messages and code or you'll just get ban." — alexAubin, apps/pull/3095); disclose AI assistance up front, reviewers check commit history. Roadmap-adjacent features (SSO behavior, core-level functionality) require contacting the packaging room BEFORE building ("you should have discussed with us beforehand." — apps/pull/3410).
 
 ## 6. Announce — forum, then fediverse
@@ -99,7 +99,7 @@ Forum topic in Announcements/Apps (https://forum.yunohost.org/c/announcement/app
 the board whose pinned topic defines the `[App] description` title template. Contribute Room (20)
 is packaging DISCUSSION, not releases; staff move misplaced announcements out of it. The chip users
 see beside tags is the CATEGORY breadcrumb (`discuss-apps` renders `Discuss / Apps`) — "the discuss
-tag" is a wrong-category complaint, not a tag to delete. Announce after the catalog PR opens.
+tag" is a wrong-category complaint, not a tag to delete. Post the moment the catalog PR opens.
 
 **Title (user standing formula):** `[<App Name>] <2-5 word description>`. **Tags:** `["Apps", "English"]`.
 Google indexes the title as `<title>` and the first post as meta description — concrete function words there.

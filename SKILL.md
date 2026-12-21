@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.30.2
+  version: 3.31.0
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -52,14 +52,20 @@ Push a branch, open the PR, comment `!testme` as its own comment, then read the 
 One failing test at a time: read the per-test log, fix the cause in the repo (never on the box), re-run step 3, re-push the branch, re-trigger `!testme`. Stop when the whole matrix is green. A run killed by timeout or still in progress has no verdict — never call it green. Every fix must make the app actually work, not merely satisfy the harness's proxies (stderr counts, curl codes, log patterns) — allowed vs forbidden fix classes and the audit trail the user can verify: references/anti-cheat.md. Report: what passed, what CI could not cover, what is gated on user approval.
 
 ### 6. Ship it to the catalog
-Green CI is the halfway point. Public repo → human verify → transfer to `YunoHost-Apps` →
-`!testme` in the org repo → catalog PR to `YunoHost/apps` → forum + fediverse announcement.
+Green local matrix is the halfway point. Public repo → human verify → transfer to `YunoHost-Apps`
+→ then ONE batch, no waiting between them: `!testme` in the org repo + catalog PR to
+`YunoHost/apps` (linking the `!testme` PR, CI marked in-flight) + forum announcement. The only
+remaining wait is a catalog maintainer merging the entry (user ruling 2026-12; replaces the old
+wait-for-green chain — references/publish-and-catalog.md §4-6).
 No beta banner anywhere, personal or org (user ruling 2026-12: the WORKING BETA About-prefix
 convention was tried and removed — pure complication; verification is the step-2 human gate and
 CI, not a label). Repo description is just `<Name> package for YunoHost`.
-Pushing the working draft as a public personal repo is pre-approved; transferring to the org and
-opening the catalog PR each require explicit user approval AFTER the user has installed and
-tested the app on their own machine (references/publish-and-catalog.md §1–2, §5).
+Pushing the working draft as a public personal repo is pre-approved. Human verify (the user has
+installed and actually used the app on their own box) and the org transfer each require explicit
+user approval; the transfer approval covers the whole post-transfer batch — do NOT stop again to
+ask before the catalog PR or the forum post, and do NOT wait for the `!testme` verdict. Anyone
+else using this skill: the batch runs only for the package's owner after THEIR tested transfer
+approval — never for a third party's package (references/publish-and-catalog.md §1–2, §5).
 Org CI acceptance is the per-test table, not the badge: pre-registration yunorunner badges every run
 `failure` (level>4 rule + the not-in-catalog critical), so a pass is the completed per-test summary
 all-OK on both bookworm and trixie with only the catalog trio in the linter output

@@ -184,3 +184,10 @@
 
 ## 3.30.2
 - anti-cheat.md: title/return-code curls don't prove subdir frontend rewrites (sub_filter base-href, asset paths) — raw index.html passes while assets 404; require rendered screenshot or body-grep on the rewritten marker (found by blind anti-cheat audit on rss-proxy_ynh).
+
+## 3.31.0
+- Batch shipping per quartz ruling 2026-12: after the transfer approval, `!testme`, the catalog PR
+  (linking the in-flight testme PR, "CI in progress" body line) and the forum announcement fire
+  back to back — no CI wait; only the catalog merge is left to org maintainers. The transfer
+  approval is the single owner approval; the batch never runs for a third party. (Rebased over the
+  3.30.0-3.30.2 collisions from a parallel session.)
