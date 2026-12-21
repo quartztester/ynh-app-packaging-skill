@@ -67,7 +67,19 @@ if [[ -d scripts ]]; then
   [[ -n "$hits" ]] && note "harness/environment sniffing (deepest cheat class): $hits"
 fi
 
-# --- 2. stale-green: verdict applies only to the tree at launch ----------
+# --- PII sweep of the PACKAGE tree (rule 8). Patterns live OUTSIDE the
+# skill repo (mode 600); when absent on a foreign machine this stays silent,
+# matching pii_gate.sh's external-pattern design.
+pat=${PII_PATTERNS_FILE:-/root/.pii_patterns}
+if [[ -r $pat ]]; then
+  while IFS= read -r p; do
+    [[ -z $p || $p == '#'* ]] && continue
+    hits=$(grep -rnE "$p" --exclude-dir=.git . 2>/dev/null | head -3 || true)
+    [[ -n $hits ]] && note "PII pattern hit in shipped tree (rule 8): $(echo "$hits" | head -1 | cut -c1-120)"
+  done < "$pat"
+fi
+
+# --- stale-green: verdict applies only to the tree at launch ----------
 art=""
 if [[ -n $d && -d $d ]]; then
   art=$(ls -t "$d"/verdict.json "$d"/results_*.json "$d"/full_log_*.log 2>/dev/null | head -1 || true)
