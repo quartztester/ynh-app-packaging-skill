@@ -199,3 +199,9 @@
   a previous package impersonate yours). Missing local trixie appci image = suite never ran, not a
   package failure; org CI trixie matrix covers it; never report an unexecuted suite as green.
   Also ships parallel-session lessons: bound-setting panel-domain trap + version-collision rule.
+
+## 3.31.2
+- Transfer gate detail: active org membership alone gets a 404 on transfer-ownership — the org must
+  grant repo-creation/transfer permission (freetar 2026-12; precedent forum t/40876, staffer invite).
+  Remedy: transfer-request topic in Contribute Room (category 20 requires a language tag or 422),
+  watcher cron resumes the chain. (3.31.1 itself: catalog-gated results = expected; see CHANGELOG.)
