@@ -259,3 +259,10 @@
   "run yunohost app setting" instructions, proven with a _hydrate_app_template sweep before
   shipping. Applied to opengym_ynh branch docs-one-line-paragraphs (5 doc files) and
   flaresolverr_ynh admin-show-port.
+
+## 3.32.8
+- Initial org CI run now targets `testing`, never `main`/`master` (org reviewer ruling on
+  freetar_ynh#2: "you should always PR to testing then to main or master"). The empty-commit
+  first-run PR bases on `testing`; a fresh transferred repo gets `testing` created with
+  `git push origin origin/main:refs/heads/testing` instead of the old testing->main CI-vehicle PR.
+  Fixed publish-and-catalog.md §4 (--base main), workflow.md §Official CI, SKILL.md step 4.
