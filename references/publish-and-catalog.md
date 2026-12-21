@@ -64,10 +64,10 @@ the app on their own machine — the transfer approval IS this approval (other u
 - `logos/<id>.png` — the app's logo, 512px square PNG with transparency.
 - `wishlist.toml` — delete the app's block if it exists; `graveyard.toml` — delete the entry
   when refreshing a dead app. Neither present → the PR touches two files.
-Category comes from live `categories.toml` (CORE FUNCTION) corroborated by 2–3 nearest catalog apps
-(`office` for note/wiki apps — joplin, trilium, memos), never marketing, never a single topic-anchor;
-frontends go by the DOMAIN they front (invidious/piped → `social_media/videos`).
-Rule+freetar lesson: references/repo-hygiene.md §Drafting. Validate before pushing: `tomllib.loads()` the patched `apps.toml`, and run the catalog's own
+Category comes from live `categories.toml` by the ROLE the user plays on their instance, corroborated
+by 2–3 role-matching catalog apps (`office` for note/wiki apps — joplin, trilium, memos), never by
+topic keyword, tech stack, marketing, or a single anchor. Role test + browse test:
+references/repo-hygiene.md §Drafting. Validate before pushing: `tomllib.loads()` the patched `apps.toml`, and run the catalog's own
 `catalog_linter.py` (exit 0 required, and prove it saw your entry) — it lives in
 YunoHost/apps_tools and imports sibling `appslib`, so run it as `PYTHONPATH=. python3 catalog_linter.py -r <apps-clone>` from an apps_tools clone (a bare positional repo path is rejected; running the script standalone dies on ModuleNotFoundError appslib). Mechanics and the
 false-pass traps: references/repo-hygiene.md §Catalog submission.

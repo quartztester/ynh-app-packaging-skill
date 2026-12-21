@@ -215,3 +215,11 @@
   one; empty is a claim). Corrected stale "catalog carries no subtags" — 481/737 entries use them.
   Also carries parallel-session uncommitted lessons (DESIGN.md citation gate, patches/<source_id>
   auto-apply note, draft-from-skeleton rule).
+
+## 3.32.1
+- Generalized the category rule per maintainer feedback: pick by the ROLE the user plays on their
+  own instance ("on my instance I …" -> categories.toml descriptions), role-matched anchors not
+  topic-keyword anchors, apps.yunohost.org browse-test as final check, multi-function apps take the
+  primary role and carry the rest as subtags (nextcloud). Frontend/domain wording demoted to one
+  worked example. PR YunoHost/apps#3777 updated with the rules' outcome (non-free-network
+  antifeature commit + body citing funkwhale/navidrome).

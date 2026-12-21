@@ -4,7 +4,7 @@ description: "Package, repair or audit a YunoHost 12 app package (_ynh): manifes
 license: AGPL-3.0
 compatibility: "Any agentskills.io-compatible agent. Needs a reachable YunoHost 12.x box (local or ssh), git, python3, and network access to github.com."
 metadata:
-  version: 3.32.0
+  version: 3.32.1
   author: Hermes Agent
   tags: yunohost, packaging, debian, sysadmin
 ---
@@ -71,7 +71,9 @@ approval — never for a third party's package (references/publish-and-catalog.m
 Org CI acceptance is the per-test table, not the badge: pre-registration yunorunner badges every run
 `failure` (level>4 rule + the not-in-catalog critical), so a pass is the completed per-test summary
 all-OK on both bookworm and trixie with only the catalog trio in the linter output
-(references/publish-and-catalog.md §4, workflow.md §Verdicts). PR template, transfer gate, credential
+(references/publish-and-catalog.md §4, workflow.md §Verdicts). PR template, catalog-entry rules
+(category by CORE function + live categories.toml/antifeatures.toml walk — never a snapshot or a
+single topic-anchor), transfer gate, credential
 prompts: references/publish-and-catalog.md.
 
 ## Rules that break a package if ignored
