@@ -266,3 +266,15 @@
   first-run PR bases on `testing`; a fresh transferred repo gets `testing` created with
   `git push origin origin/main:refs/heads/testing` instead of the old testing->main CI-vehicle PR.
   Fixed publish-and-catalog.md §4 (--base main), workflow.md §Official CI, SKILL.md step 4.
+
+## 3.32.9
+- Branch policy, owner ruling 2026-12-21: a package repo keeps EXACTLY two branches,
+  `main` (always the trunk and default) and `testing`; `master` never. Transferred repos
+  carrying a stale `master` default get restored to that shape: `testing` from the content
+  branch, stale `master` fast-forwarded to `main` (push-only ok), default-flip + master
+  deletion handed to the owner (needs admin; never contact staff). apps.toml `branch` is
+  `"main"` + read-back proof. SKILL.md step 4, workflow.md §Official CI,
+  publish-and-catalog.md §5, repo-hygiene.md branch pitfall.
+- Carried in: orphaned references/traps-start-gate-and-backup.md (start-gate journald
+  gate, --full_replace config collision, backup artifact exclusion, package_check CLI)
+  now wired into the repair map; PR retarget REST-fallback bullet from the prior session.
