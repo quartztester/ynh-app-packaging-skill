@@ -239,3 +239,9 @@
 - Catalog entry format: NEVER include `added_date` — the catalog bot stamps it at merge (exemplar
   PR#3689 diff carries none; owner ruling 2026-12-21). publish-and-catalog.md had contradicted
   repo-hygiene.md's correct OMIT rule; fixed. PR#3777 entry updated accordingly.
+
+## 3.32.5
+- Catalog PR body disclosure line: owner ruling 2026-12-21 replaces
+  "Review by me and installed on my machine for testing. LLM assistance was used." with the exact
+  line "LLM Disclosure - Used." (human-verify gate lives at publish-and-catalog §2, not in the PR
+  prose). Re-applied to PR#3777.
