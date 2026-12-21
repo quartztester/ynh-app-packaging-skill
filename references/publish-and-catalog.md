@@ -50,24 +50,24 @@ Transfer needs admin on the repo **and** membership of the `YunoHost-Apps` org. 
 do not stall: open the catalog PR first and mark the package `(pending org transfer)` — that is the
 accepted shape for a first contribution and how a newcomer gets noticed. Ask for an invite in the
 forum's Contribute Room, then transfer and continue at step 4. After transfer the repo has no
-fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`). Active org MEMBER is NOT enough: GitHub 404s the transfer unless the org grants repo-creation/transfer permission (freetar 2026-12: membership `state=active`, transfer 404 — identical to the Anki Sync Server case, forum t/40876, which a staffer fixed by inviting with the right privileges). Remedy: short transfer-request topic in the forum Contribute Room (category 20; the category REQUIRES a language tag, e.g. `english`, or the post 422s), then a watcher cron resumes the chain when a staffer replies.
+fork link, so PRs are same-repo branches (`--head <branch>`, not `<you>:<branch>`). The transfer endpoint is exactly `POST /repos/<you>/<app>_ynh/transfer` — the lookalike `/transfer-ownership` 404s and is indistinguishable from a permission block; re-read the code block above and retry verbatim BEFORE concluding the org refused (a member whose org grants repo-creation transfers through and it completes instantly, no approval wait). Only when the correct call still 404s is it an org-permission problem: the org must grant the member repo-creation/transfer rights (staffer invite fixed it in the Anki Sync Server precedent, forum t/40876). Remedy: short transfer-request topic in the forum Contribute Room (category 20 requires a language tag, e.g. `english`, or the post 422s), then a watcher cron resumes the chain when a staffer replies.
 
 ## 4. Org CI — fire it, then IMMEDIATELY do §5 and §6 in the same batch (no verdict wait)
-In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**. Do NOT wait for them: proceed to the catalog PR and forum post right away; if a matrix later goes red, fix + re-push + re-comment BEFORE touching the catalog entry further and report it in the catalog PR thread. Catalog-gated signals are EXPECTED pre-catalog and count as pass (user ruling 2026-12): the `✘✘✘ not in YunoHost's application catalog` card lines, the level-table holes (L1/L5/L7 false, 'Global level 0 (Broken)') while `TEST_*` results are all `success` in results_N.json — the level math needs catalog membership the §5 PR has not granted yet. Judge ONLY by `main_result` per test, and check the results file's `app` field first (a stale results_N.json from a previous package impersonates yours). A missing local appci image (`Critical: Can't find base image yunohost-trixie-…`, EXIT=1) means that suite NEVER ran — it is not a package failure; org CI's trixie matrix covers it, but never report a suite as green that did not actually execute.
+In the org repo: open the PR against `testing`, then comment `!testme` as its **own** comment. The bot posts two matrices — **bookworm (Debian 12)** and **trixie (Debian 13)**. Do NOT wait for them: proceed to the catalog PR and forum post right away; if a matrix later goes red, fix + re-push + re-comment BEFORE touching the catalog entry further and report it in the catalog PR thread. Catalog-gated signals are EXPECTED pre-catalog and count as pass (user ruling 2026-12): the `✘✘✘ not in YunoHost's application catalog` card lines, the level-table holes (L1/L5/L7 false, 'Global level 0 (Broken)') while `TEST_*` results are all `success` in results_N.json — the level math needs catalog membership the §5 PR has not granted yet. Judge ONLY by `main_result` per test, and check the results file's `app` field first (a stale results_N.json from a previous package impersonates yours). A missing local appci image (`Critical: Can't find base image yunohost-trixie-…`, EXIT=1) means that suite NEVER ran — it is not a package failure; org CI's trixie matrix covers it, but never report a suite as green that did not actually execute. The trigger is a PR comment only — a plain issue comment is silently ignored. First run on a fresh org repo with no diff to offer: `git commit --allow-empty` on a branch, push it to the org repo, `gh pr create --repo YunoHost-Apps/<app>_ynh --base main --head <branch>`, then `gh pr comment <n> --repo YunoHost-Apps/<app>_ynh --body '!testme'` (note `--repo`, not `repo:n` positional) — the bot answers 'Alrighty!' with per-distro job links; keep that PR open, it is the CI link the §5 body cites.
 
 Both jobs are passes when each ends with the completed per-test summary all-OK and **exactly the catalog trio** in the linter output — the structural `not in YunoHost's application catalog` critical/error/warning, unfixable until §5 lands. The run BADGE will still read `failure` with `Global level: 0 (Broken)`: yunorunner's rule is `done = level > 4` and the catalog trio blanks level 1 (see workflow.md §Verdicts) — judge the per-test table, never the badge, and never 'fix' the package against that finding. Any *other* ✘/⚠ line is a defect: read the per-test log, fix in the repo, re-push, re-comment. A run still in progress or a timeout is not a verdict; trixie-runner queue jams of hours are common infra, not your package.
 
 ## 5. Catalog PR — same batch as `!testme`; NEVER wait for the verdict, NEVER ask twice
 PR to [YunoHost/apps](https://github.com/YunoHost/apps), only after the user confirmed they tested
-the app on their own machine — the transfer approval IS this approval (for other users of this skill the batch runs only for the package's own owner, never a stranger). Three files normally:
-- `apps.toml` — inserted at its **alphabetic** slot: `branch`, `category`, `state = "working"`, `url` = the `YunoHost-Apps` URL.
+the app on their own machine — the transfer approval IS this approval (other users of this skill: the batch runs only for the package's own owner, never a stranger). Three files normally:
+- `apps.toml` — inserted at its **alphabetic** slot as a `[<app-id>]` section (no `apps.` prefix): `added_date = <epoch> # YYYY-MM-DD`, `branch` = the app repo's ACTUAL default branch (main vs master), `category`, `state = "working"` even on the first PR, `url` = the `YunoHost-Apps` URL; never hand-write `level` (CI fills it). Optional: `potential_alternative_to`, `subtags` (valid ids from `categories.toml`; 481/737 live entries use them; unknown subtag = linter warning), `antifeatures` — NEVER optional in diligence: fetch `antifeatures.toml` LIVE and walk ids against upstream behavior (frontends to proprietary sites take `non-free-network` — invidious/piped precedent).
 - `logos/<id>.png` — the app's logo, 512px square PNG with transparency.
 - `wishlist.toml` — delete the app's block if it exists; `graveyard.toml` — delete the entry
   when refreshing a dead app. Neither present → the PR touches two files.
-
-Category comes from the catalog itself, not from the app's marketing: grep similar catalog
-apps' `category` lines (`office` for note/wiki apps — joplin, trilium, memos, silverbullet).
-Validate before pushing: `tomllib.loads()` the patched `apps.toml`, and run the catalog's own
+Category comes from live `categories.toml` (CORE FUNCTION) corroborated by 2–3 nearest catalog apps
+(`office` for note/wiki apps — joplin, trilium, memos), never marketing, never a single topic-anchor;
+frontends go by the DOMAIN they front (invidious/piped → `social_media/videos`).
+Rule+freetar lesson: references/repo-hygiene.md §Drafting. Validate before pushing: `tomllib.loads()` the patched `apps.toml`, and run the catalog's own
 `catalog_linter.py` (exit 0 required, and prove it saw your entry) — it lives in
 YunoHost/apps_tools and imports sibling `appslib`, so run it as `PYTHONPATH=. python3 catalog_linter.py -r <apps-clone>` from an apps_tools clone (a bare positional repo path is rejected; running the script standalone dies on ModuleNotFoundError appslib). Mechanics and the
 false-pass traps: references/repo-hygiene.md §Catalog submission.
@@ -95,14 +95,13 @@ While the transfer is pending the Package line reads `Package (pending org trans
 Voice in PRs, comments and forum replies: short human sentences in your own words — LLM-prose walls in communication are a ban trigger ("just stop posting AI generated messages and code or you'll just get ban." — alexAubin, apps/pull/3095); disclose AI assistance up front, reviewers check commit history. Roadmap-adjacent features (SSO behavior, core-level functionality) require contacting the packaging room BEFORE building ("you should have discussed with us beforehand." — apps/pull/3410).
 
 ## 6. Announce — forum, then fediverse
-Forum topic in Announcements/Apps (https://forum.yunohost.org/c/announcement/apps, cat id 23) —
-the board whose pinned topic defines the `[App] description` title template. Contribute Room (20)
-is packaging DISCUSSION, not releases; staff move misplaced announcements out of it. The chip users
-see beside tags is the CATEGORY breadcrumb (`discuss-apps` renders `Discuss / Apps`) — "the discuss
-tag" is a wrong-category complaint, not a tag to delete. Post the moment the catalog PR opens.
+Forum topic in Discuss/Apps (https://forum.yunohost.org/c/discuss-apps, cat id 22 — slug
+`discuss-apps`, parent Discuss; the chip renders `Discuss / Apps`) — owner's standing default board
+for app announcements (ruling 2026-12). Staff-run Announcements/Apps (23) is NOT the default.
 
-**Title (user standing formula):** `[<App Name>] <2-5 word description>`. **Tags:** `["Apps", "English"]`.
+**Title (user standing formula):** `[<App Name>] <2-5 word description>` — titles have a 15-character site minimum, a bare `[app] x` stub 422s. **Tags:** `["english"]` (see below — the `Apps` tag does not exist).
 Google indexes the title as `<title>` and the first post as meta description — concrete function words there.
+If the owner prefers the announcement folded into an existing topic instead of a new one, that is fine: rename with `PUT /t/<id>.json {"title":…, "name":…}` (verified 200) and edit the post; the topic then sits in the wrong category — report it; the owner relocates it (see wrong-category rule below; never flag).
 
 **Body — exactly this, no preamble:**
 ```
@@ -119,11 +118,12 @@ Discourse rejects posts without a language tag — the Tags array must carry `En
 for fr). Tags must already exist: forum.yunohost.org has `english` but NO `apps` tag (verified
 404 2026-12-20) and TL1 users cannot create tags — post with the language tag only. First
 paragraph = the Google snippet; feed the same text to the fediverse post.
-Wrong-category fix, owner side: `PUT /t/<id>.json {"category":"23"}` answers 200 but SILENTLY
-no-ops at TL1 — re-check category_id, then escalate via browser UI: post kebab → "privately flag
-this topic for attention" → radio `notify_moderators` → textarea → `.d-modal .btn-primary` (modal
-closing = submitted). API /post_flags.json and /flags/create are 404 on 2026.11 builds. Reuse the
-curl session in the browser with CDP `Network.setCookie` per saved cookie pair before UI work.
+Wrong-category fix, owner side: `PUT /t/<id>.json {"category":"22"}` answers 200 but SILENTLY
+no-ops at TL1. HARD RULE (owner ruling 2026-12, after an unwanted mod-flag): NEVER use the Flag /
+notify-moderators flow and NEVER contact or message staff — flags are one-way doors (no user-side
+undo: `post_actions/destroy` and every flag endpoint 404 on this build). Report the state; the owner
+moves topics and talks to staff himself. Reuse the curl session in the browser with CDP
+`Network.setCookie` per saved cookie pair before UI work.
 
 ## Rehearse on a fork
 Dry-run the catalog diff against `$GH_ACCOUNT/apps` (fork of `YunoHost/apps`): branch off `upstream/main`, apply the three files, open the PR there, read the rendered body; only then send the same branch to `YunoHost/apps`.

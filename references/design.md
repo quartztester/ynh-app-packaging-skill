@@ -49,4 +49,6 @@ side wins. Each ≤2 lines with a file#Lx-Ly.
 - A fact lives in exactly one section: lifecycle carries order, decisions carry reasons. Duplication between sections is the trim signal.
 - Trivially boilerplate app: compress Lifecycle, but never drop Decisions slots — an all-"standard" column is still cross-comparison data.
 - Target ~50 lines. Over ~70 means it's re-narrating the code; cite the code instead.
+- Draft it directly from the skeleton — never free-form "app shape" notes or a maintainer-map table to be converted later; the slot order IS the deliverable, and a free-form first draft gets rejected on template review and rewritten from scratch anyway.
+- Machine-verify every citation before pushing: parse all `(...#Lx-Ly)` links out of the doc, assert each range end ≤ the file's line count and that a key token from the prose appears inside the cited span. Eyeball-checking a few is how stale ranges ship.
 - Example of the finished shape: `quartztester/cap_ynh` and `quartztester/google-maps-scraper_ynh`, `doc/DESIGN.md`.

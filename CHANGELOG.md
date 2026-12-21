@@ -205,3 +205,13 @@
   grant repo-creation/transfer permission (freetar 2026-12; precedent forum t/40876, staffer invite).
   Remedy: transfer-request topic in Contribute Room (category 20 requires a language tag or 422),
   watcher cron resumes the chain. (3.31.1 itself: catalog-gated results = expected; see CHANGELOG.)
+
+## 3.32.0
+- Catalog category/antifeature rules grounded on the live catalog (2026-12-21): category = CORE
+  FUNCTION from live categories.toml corroborated by 2-3 nearest apps, never a single topic-sharing
+  anchor (freetar matched funkwhale->multimedia on topic; role differs); alternative frontends are
+  categorized by the DOMAIN they front (invidious/piped -> social_media/videos). Antifeatures: fetch
+  antifeatures.toml LIVE at submission and walk ids against upstream behavior (63/737 apps declare
+  one; empty is a claim). Corrected stale "catalog carries no subtags" — 481/737 entries use them.
+  Also carries parallel-session uncommitted lessons (DESIGN.md citation gate, patches/<source_id>
+  auto-apply note, draft-from-skeleton rule).
